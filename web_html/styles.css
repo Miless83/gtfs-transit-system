@@ -1,0 +1,552 @@
+/* Modern Responsive CSS for College Transit Intelligence Web Portal */
+:root {
+    --primary: #1E3A8A;
+    --primary-light: #3B82F6;
+    --success: #10B981;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --bg-light: #F8FAFC;
+    --card-bg: #FFFFFF;
+    --text-dark: #0F172A;
+    --text-muted: #64748B;
+    --border: #E2E8F0;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+    line-height: 1.5;
+}
+
+/* Navbar */
+.navbar {
+    background: linear-gradient(135deg, #1E3A8A 0%, #0F766E 100%);
+    color: white;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.nav-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    font-size: 32px;
+}
+
+.nav-left h1 {
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.nav-left p {
+    font-size: 12px;
+    opacity: 0.9;
+}
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.live-clock-pill {
+    background: rgba(255,255,255,0.15);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid rgba(255,255,255,0.25);
+}
+
+.pulsing-dot {
+    width: 8px;
+    height: 8px;
+    background: #10B981;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #10B981;
+}
+
+.role-selector {
+    display: flex;
+    gap: 6px;
+    background: rgba(0,0,0,0.2);
+    padding: 4px;
+    border-radius: 24px;
+}
+
+.role-tab {
+    background: transparent;
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.role-tab.active {
+    background: white;
+    color: var(--primary);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+/* Container */
+.container {
+    max-width: 1280px;
+    margin: 20px auto;
+    padding: 0 16px;
+}
+
+.portal-section {
+    display: none;
+}
+
+.portal-section.active {
+    display: block;
+}
+
+/* Cards */
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+
+.card h2 {
+    font-size: 18px;
+    color: var(--primary);
+    margin-bottom: 4px;
+}
+
+.subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+}
+
+/* Action Buttons */
+.action-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.status-btn {
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+}
+
+.status-btn:hover {
+    border-color: var(--primary-light);
+    background: #F0F7FF;
+}
+
+.status-btn.active {
+    background: var(--primary-light);
+    color: white;
+    border-color: var(--primary);
+}
+
+.status-btn.alert {
+    border-color: #FECACA;
+    color: #DC2626;
+}
+
+.status-btn.alert.active {
+    background: var(--danger);
+    color: white;
+}
+
+.feedback-banner {
+    background: #EFF6FF;
+    border-left: 4px solid var(--primary-light);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+/* Planner Selectors */
+.planner-selectors {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 14px;
+    background: white;
+    outline: none;
+}
+
+.sync-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #065F46;
+    font-weight: 600;
+}
+
+.pulsing-green {
+    width: 8px;
+    height: 8px;
+    background: #10B981;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #10B981;
+}
+
+/* 4 Telemetry Cards */
+.telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.telem-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+}
+
+.border-blue { border-top: 4px solid var(--primary-light); }
+.border-green { border-top: 4px solid var(--success); }
+.border-amber { border-top: 4px solid var(--warning); }
+.border-purple { border-top: 4px solid #8B5CF6; }
+
+.telem-lbl {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.telem-val {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 4px 0;
+}
+
+.color-blue { color: #1D4ED8; }
+.color-green { color: #047857; }
+.color-amber { color: #B45309; }
+.color-purple { color: #6D28D9; }
+
+.telem-sub {
+    font-size: 12px;
+    color: #475569;
+}
+
+/* Map & Sidebar */
+.map-telem-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+@media (max-width: 900px) {
+    .map-telem-row { grid-template-columns: 1fr; }
+}
+
+.map-container-box {
+    position: relative;
+}
+
+.leaflet-map {
+    width: 100%;
+    height: 380px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+}
+
+.map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    margin-top: 8px;
+    color: var(--text-muted);
+}
+
+.live-telem-sidebar {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+}
+
+.live-telem-sidebar h3 {
+    font-size: 15px;
+    color: var(--primary);
+    margin-bottom: 12px;
+}
+
+.telem-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 6px 0;
+    border-bottom: 1px solid #EDF2F7;
+}
+
+.telem-item code {
+    background: #E2E8F0;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.upcoming-list {
+    margin-top: 8px;
+}
+
+.upcoming-bus-item {
+    display: flex;
+    justify-content: space-between;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+/* Multi-modal Alternates */
+.alternates-box h3 {
+    font-size: 15px;
+    color: #166534;
+    margin-bottom: 12px;
+}
+
+.alt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+}
+
+.alt-card {
+    background: #F0FDF4;
+    border: 1px solid #BBF7D0;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.alt-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.alt-tag {
+    background: #16A34A;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.alt-card p {
+    font-size: 12px;
+    color: #1F2937;
+    margin: 2px 0;
+}
+
+.alt-card small {
+    display: block;
+    color: #15803D;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+/* Teacher Portal */
+.teacher-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.kpi-row {
+    display: flex;
+    gap: 8px;
+}
+
+.kpi-badge {
+    background: #F1F5F9;
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.kpi-badge b {
+    font-size: 14px;
+    color: var(--primary);
+}
+
+.kpi-badge.alert {
+    background: #FEF2F2;
+    border-color: #FECACA;
+    color: #DC2626;
+}
+
+.roster-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 18px;
+}
+
+@media (max-width: 800px) {
+    .roster-grid { grid-template-columns: 1fr; }
+}
+
+.roster-grid h3 {
+    font-size: 14px;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    text-align: left;
+}
+
+th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+th {
+    background: #F8FAFC;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.roster-list {
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.roster-item {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.badge-reached { background: #DCFCE7; color: #166534; padding: 2px 6px; border-radius: 10px; font-weight: 700; font-size: 11px; }
+.badge-boarded { background: #DBEAFE; color: #1E40AF; padding: 2px 6px; border-radius: 10px; font-weight: 700; font-size: 11px; }
+
+.incident-feed-box {
+    margin-top: 18px;
+}
+
+.incident-card {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-left: 4px solid var(--danger);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 8px;
+}
+
+.inc-badge {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--danger);
+    margin-bottom: 4px;
+}
+
+.incident-card h4 {
+    font-size: 14px;
+    color: #991B1B;
+    margin-bottom: 4px;
+}
+
+.incident-card p {
+    font-size: 12px;
+    color: #7F1D1D;
+    margin: 2px 0;
+}
+
+.action-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+}

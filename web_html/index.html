@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Transit Safety & Live Bus Intelligence</title>
+    <!-- Leaflet CSS for Google Maps rendering -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <!-- Top Header -->
+    <header class="navbar">
+        <div class="nav-left">
+            <span class="logo-icon">🚌</span>
+            <div>
+                <h1>College Transit Intelligence & Campus Safety</h1>
+                <p>Uttara Kannada Division (Gokarna - Kumta - Honnavar - Bhatkal)</p>
+            </div>
+        </div>
+        <div class="nav-right">
+            <div class="live-clock-pill">
+                <span class="pulsing-dot"></span>
+                <span id="liveClockDisplay">09:55:00 AM</span>
+            </div>
+            <div class="role-selector">
+                <button id="btnStudentRole" class="role-tab active" onclick="switchRole('STUDENT')">🎓 Student Portal</button>
+                <button id="btnTeacherRole" class="role-tab" onclick="switchRole('TEACHER')">🏫 Teacher Radar</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- ================= STUDENT PORTAL ================= -->
+        <section id="studentPortal" class="portal-section active">
+            <!-- Step 1: Update Commute Status -->
+            <div class="card status-update-card">
+                <h2>📍 Step 1: Update Your Commute Status</h2>
+                <p class="subtitle">Tell your teachers where you are with a single tap (Syncs live to Teacher Radar):</p>
+                <div class="action-grid">
+                    <button class="status-btn" onclick="setCommuteState('WAITING')">⏳ 1. Waiting at Stop</button>
+                    <button class="status-btn active" onclick="setCommuteState('BOARDED')">🚌 2. Boarded the Bus</button>
+                    <button class="status-btn" onclick="setCommuteState('REACHED')">🏫 3. Reached College</button>
+                    <button class="status-btn alert" onclick="setCommuteState('STUCK')">🚨 4. Bus Problem (Puncture)</button>
+                </div>
+                <div id="commuteFeedback" class="feedback-banner">
+                    ✅ Current Status: <b>Onboard Bus KA-47-F-1204</b> (Heading towards Kumta)
+                </div>
+            </div>
+
+            <!-- Step 2: Plan Your Commute -->
+            <div class="card commute-planner-card">
+                <h2>🗺️ Step 2: Live Bus Tracking & ETA Planner</h2>
+                <div class="planner-selectors">
+                    <div class="form-group">
+                        <label>Traveling FROM (Origin Stop):</label>
+                        <select id="originSelect" onchange="updateTripPlan()">
+                            <option value="STP_GOK_01" selected>Gokarna Bus Stand</option>
+                            <option value="STP_MAD_01">Madangeri Junction (NH-66)</option>
+                            <option value="STP_KUM_01">Kumta Old Bus Stand</option>
+                            <option value="STP_HON_01">Honnavar Bus Stand</option>
+                            <option value="STP_BHA_01">Bhatkal Circle</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Going TO (Destination Stop):</label>
+                        <select id="destSelect" onchange="updateTripPlan()">
+                            <option value="STP_BHA_01" selected>Bhatkal Circle</option>
+                            <option value="STP_HON_01">Honnavar Bus Stand</option>
+                            <option value="STP_KUM_01">Kumta Old Bus Stand</option>
+                            <option value="STP_MAD_01">Madangeri Junction (NH-66)</option>
+                            <option value="STP_GOK_01">Gokarna Bus Stand</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Auto-Sync Telemetry:</label>
+                        <div class="sync-badge">
+                            <span class="pulsing-green"></span>
+                            <span>Auto-refreshing every 5s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 Visual Telemetry Cards -->
+                <div class="telemetry-grid">
+                    <div class="telem-card border-blue">
+                        <span class="telem-lbl">1. When is the bus coming?</span>
+                        <div id="busArrivalClock" class="telem-val color-blue">10:04 AM</div>
+                        <div class="telem-sub">Arriving in <b id="busCountdownMins">~12 mins</b></div>
+                    </div>
+                    <div class="telem-card border-green">
+                        <span class="telem-lbl">2. Where the bus is right now</span>
+                        <div id="busDistanceAway" class="telem-val color-green">7.4 km away</div>
+                        <div class="telem-sub">Bus <b id="busNumberPlate">KA-47-F-1204</b> en route</div>
+                    </div>
+                    <div class="telem-card border-amber">
+                        <span class="telem-lbl">3. Delay Status</span>
+                        <div id="busDelayBadge" class="telem-val color-amber">+4 min delay</div>
+                        <div class="telem-sub">Road distance: <b>72 km</b></div>
+                    </div>
+                    <div class="telem-card border-purple">
+                        <span class="telem-lbl">4. Destination ETA</span>
+                        <div id="destEtaTime" class="telem-val color-purple">~12:15 PM</div>
+                        <div class="telem-sub">Total journey: <b>~130 mins</b></div>
+                    </div>
+                </div>
+
+                <!-- Live Google Map & Telemetry Details -->
+                <div class="map-telem-row">
+                    <div class="map-container-box">
+                        <div id="studentMap" class="leaflet-map"></div>
+                        <div class="map-legend">
+                            <span><b style="color:#2563EB;">━</b> NH-66 Coastal Highway</span>
+                            <span><b style="color:#10B981;">┅</b> Coastal Bypass Road</span>
+                            <span><b style="color:#F59E0B;">┈</b> Konkan Railway Line</span>
+                        </div>
+                    </div>
+                    <div class="live-telem-sidebar">
+                        <h3>📡 Live GPS Telemetry</h3>
+                        <div class="telem-item">
+                            <span>Bus Unit:</span>
+                            <code id="busTelemId">KA-47-F-1204</code>
+                        </div>
+                        <div class="telem-item">
+                            <span>GPS Coordinates:</span>
+                            <code id="busGpsCoord">14.5412°N, 74.3241°E</code>
+                        </div>
+                        <div class="telem-item">
+                            <span>Approaching Speed:</span>
+                            <b id="busSpeed">38.4 km/h</b>
+                        </div>
+                        <div class="telem-item">
+                            <span>Current Route:</span>
+                            <span>Gokarna ➔ Kumta ➔ Bhatkal</span>
+                        </div>
+
+                        <hr style="margin: 12px 0; border: none; border-top: 1px solid #E2E8F0;">
+                        <h4>🚌 Upcoming Timetable Buses</h4>
+                        <div id="upcomingBusesList" class="upcoming-list"></div>
+                    </div>
+                </div>
+
+                <!-- Multi-modal Alternates -->
+                <div class="alternates-box">
+                    <h3>🚆 Multi-Modal Alternate Transport Options</h3>
+                    <div class="alt-grid">
+                        <div class="alt-card">
+                            <div class="alt-head">
+                                <strong>🚆 Konkan Railway Express Train</strong>
+                                <span class="alt-tag">Saves ~35 mins</span>
+                            </div>
+                            <p><b>Service:</b> Matsyagandha Express / DEMU Local (₹30)</p>
+                            <p><b>Station:</b> Gokarna Road Station ➔ Kumta / Bhatkal</p>
+                            <small>⚡ Immune to highway punctures and bridge traffic.</small>
+                        </div>
+                        <div class="alt-card">
+                            <div class="alt-head">
+                                <strong>🛺 Shared College Auto Shuttle</strong>
+                                <span class="alt-tag">Direct Gate Drop</span>
+                            </div>
+                            <p><b>Service:</b> Student Shared Van (₹40)</p>
+                            <p><b>Boarding:</b> Highway Checkpost Junction</p>
+                            <small>⚡ Departs every 15 minutes.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TEACHER PORTAL ================= -->
+        <section id="teacherPortal" class="portal-section">
+            <div class="card teacher-card">
+                <div class="teacher-header">
+                    <div>
+                        <h2>🏫 Faculty & Transport Desk Safety Command Center</h2>
+                        <p class="subtitle">Unified Live Radar tracking student locations, active buses, and breakdown incidents</p>
+                    </div>
+                    <div class="kpi-row">
+                        <div class="kpi-badge"><b id="kpiBoarded">6</b> Onboard</div>
+                        <div class="kpi-badge"><b id="kpiWaiting">0</b> Waiting</div>
+                        <div class="kpi-badge"><b id="kpiReached">0</b> Reached</div>
+                        <div class="kpi-badge alert"><b id="kpiStuck">0</b> Incident</div>
+                    </div>
+                </div>
+
+                <!-- Full Width Google Maps Radar -->
+                <div id="teacherMap" class="leaflet-map" style="height: 440px;"></div>
+                <div class="map-legend">
+                    <span><b style="color:#2563EB;">━</b> NH-66 Highway</span>
+                    <span><b style="color:#10B981;">┅</b> Coastal Bypass Road</span>
+                    <span><b style="color:#F59E0B;">┈</b> Konkan Railway Line</span>
+                    <span>🔵 Student</span>
+                    <span>🚌 Live Bus</span>
+                    <span>🚨 Incident Spot</span>
+                </div>
+
+                <!-- Tables: Live Fleet & Students -->
+                <div class="roster-grid">
+                    <div>
+                        <h3>🚌 Active Bus Fleet (12 Live GPS Tracked Buses)</h3>
+                        <div class="table-wrap">
+                            <table id="fleetTable">
+                                <thead>
+                                    <tr>
+                                        <th>Bus ID</th>
+                                        <th>Route</th>
+                                        <th>Speed</th>
+                                        <th>Delay</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div>
+                        <h3>🎓 Student Commute Roster</h3>
+                        <div id="studentRosterList" class="roster-list"></div>
+                    </div>
+                </div>
+
+                <!-- Incidents & Photo Disruption Feed -->
+                <div class="incident-feed-box">
+                    <h3>🚨 Student Incident Disruption Feed</h3>
+                    <div id="incidentList" class="incident-list">
+                        <div class="incident-card">
+                            <div class="inc-badge">TYRE PUNCTURE / BREAKDOWN</div>
+                            <h4>Bus KA-47-F-1204 near Aghanashini Bridge</h4>
+                            <p><b>Reported by:</b> Rahul Nayak (1AY22CS089 - CSE) &bull; Delay impact: +25 mins</p>
+                            <p><i>"Driver fitting spare wheel on highway shoulder. Students safe inside bus."</i></p>
+                            <button class="action-btn" onclick="alert('Exemption approved for student!')">Issue Attendance Exemption</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

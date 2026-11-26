@@ -1,0 +1,20 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run Transit App (Streamlit)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "streamlit",
+            "args": [
+                "run",
+                "app.py"
+            ],
+            "env": {
+                "PYTHONPATH": "D:\\gtfs_transit_system;D:\\site_packages"
+            },
+            "console": "integratedTerminal",
+            "justMyCode": true
+        }
+    ]
+}

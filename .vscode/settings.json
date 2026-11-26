@@ -1,0 +1,18 @@
+{
+    "python.defaultInterpreterPath": "C:\\Users\\Dell2025\\AppData\\Local\\antigravity\\python\\5a1c45aafcb841ee\\python.exe",
+    "python.analysis.extraPaths": [
+        "D:\\gtfs_transit_system",
+        "D:\\site_packages"
+    ],
+    "python.autoComplete.extraPaths": [
+        "D:\\gtfs_transit_system",
+        "D:\\site_packages"
+    ],
+    "terminal.integrated.env.windows": {
+        "PYTHONPATH": "D:\\gtfs_transit_system;D:\\site_packages"
+    },
+    "python-envs.defaultEnvManager": "ms-python.python:system",
+    "powerquery.client.additionalSymbolsDirectories": [
+        "d:/gtfs_transit_system/.vscode/excel-pq-symbols"
+    ]
+}

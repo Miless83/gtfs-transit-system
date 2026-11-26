@@ -1,0 +1,42 @@
+[
+  {
+    "id": "INC-20261119-01",
+    "student_name": "Aditya Hegde",
+    "student_id": "USN-4VP22CS014",
+    "student_phone": "+91 98451 23412",
+    "department": "Computer Science & Engg (6th Sem)",
+    "route_code": "Kumta_Gokarna",
+    "route_name": "Kumta -> Gokarna (Route 01)",
+    "bus_number": "KA-47-F-1204",
+    "nearest_stop": "Aghanashini Cross",
+    "incident_type": "Tyre Puncture 🛞",
+    "severity": "Moderate (15-30 min delay)",
+    "estimated_delay_added": 25,
+    "description": "Rear left tyre got punctured near Aghanashini turn. Driver is replacing with spare stepney. Expecting 25-30 min delay.",
+    "latitude": 14.482,
+    "longitude": 74.372,
+    "photo_filename": "",
+    "reported_at": "2026-11-19 21:45:00",
+    "status": "In Progress (Stepney being fitted)"
+  },
+  {
+    "id": "INC-20261119-02",
+    "student_name": "Sneha Naik",
+    "student_id": "USN-4VP22EC032",
+    "student_phone": "+91 94812 55421",
+    "department": "Electronics & Comm (4th Sem)",
+    "route_code": "Kumta_Honnavar",
+    "route_name": "Kumta -> Honnavar -> Bhatkal",
+    "bus_number": "KA-47-F-0982",
+    "nearest_stop": "Dhareshwar",
+    "incident_type": "Traffic Gridlock / Road Construction 🚦",
+    "severity": "High (>30 min delay)",
+    "estimated_delay_added": 35,
+    "description": "Heavy bridge maintenance jam on NH-66 near Dhareshwar. Vehicles stuck in 2km queue.",
+    "latitude": 14.3912,
+    "longitude": 74.4215,
+    "photo_filename": "",
+    "reported_at": "2026-11-19 22:10:00",
+    "status": "Active / Alert Broadcasted"
+  }
+]

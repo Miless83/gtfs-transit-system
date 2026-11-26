@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.log
+.DS_Store
+Thumbs.db
+patch_ui.py
+apply_exact_mockup_ui.py
+test_pdf.html

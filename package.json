@@ -1,0 +1,27 @@
+{
+  "name": "college-transit-safety-system",
+  "version": "1.0.0",
+  "description": "Real-Time GTFS Transit Intelligence & Student Commute Safety System",
+  "main": "app.py",
+  "scripts": {
+    "start": "run_app.bat",
+    "dev": "run_app.bat",
+    "streamlit": "run_app.bat",
+    "web": "cmd /c start web_html/index.html",
+    "html": "cmd /c start web_html/index.html",
+    "serve": "npx serve web_html",
+    "build:c": "cmd /c src_c\\build_c.bat",
+    "build:cpp": "cmd /c src_cpp\\build_cpp.bat",
+    "build:java": "cmd /c src_java\\run_java.bat"
+  },
+  "keywords": [
+    "gtfs",
+    "transit",
+    "real-time",
+    "bus-tracking",
+    "student-safety",
+    "google-maps"
+  ],
+  "author": "Antigravity Transit Intelligence",
+  "license": "MIT"
+}

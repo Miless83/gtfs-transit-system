@@ -1,0 +1,21 @@
+stop_id,stop_name,stop_lat,stop_lon,zone_id,location_type,wheelchair_boarding
+STP_GOK_01,Gokarna Main Bus Stand,14.5432,74.3188,Coastal,0,1
+STP_GOK_CHK,Gokarna Checkpost / Cross,14.536,74.3315,Suburban,0,1
+STP_BEL_01,Belekhan Beach Cross,14.514,74.3385,Coastal,0,1
+STP_TAD_01,Tadadi Port & Estuary,14.524,74.364,Port,0,1
+STP_AGR_01,Agragona Village,14.502,74.372,Rural,0,1
+STP_MAD_01,Madangeri NH-66 Cross,14.505,74.385,Highway,0,1
+STP_GAN_01,Gangavali River Bridge,14.562,74.335,River Crossing,0,1
+STP_JUG_01,Juga Rural Stop,14.528,74.341,Rural,0,1
+STP_KUM_01,Kumta Old Bus Stand,14.4285,74.4187,Urban,0,1
+STP_KUM_NEW,Kumta Central Depot,14.4312,74.4215,Urban,0,1
+STP_HEG_01,Hegade Cross,14.452,74.442,Suburban,0,1
+STP_AGH_01,Aghanashini Ferry Point,14.518,74.371,Estuary,0,1
+STP_VAN_01,Vanalli Coastal Village,14.415,74.402,Coastal,0,1
+STP_ANK_01,Ankola Central Bus Stand,14.661,74.3015,Town,0,1
+STP_KAR_01,Karwar District Terminal,14.815,74.132,City,0,1
+STP_HON_01,Honnavar Sharavathi Stand,14.281,74.443,Town,0,1
+STP_BHA_01,Bhatkal Bus Terminal,13.978,74.551,City,0,1
+STP_YAN_01,Yana Rock Caves Cross,14.582,74.561,Forest / Ghat,0,1
+STP_SID_01,Siddapura Ghat Stand,14.338,74.887,Ghat,0,1
+STP_KAP_01,Kagal Estuary Crossing,14.492,74.411,Estuary,0,1

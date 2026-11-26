@@ -1,0 +1,58 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "1. Run Python Streamlit App",
+            "type": "shell",
+            "command": "cmd /c D:\\gtfs_transit_system\\run_app.bat",
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "2. Open HTML Portal in Browser",
+            "type": "shell",
+            "command": "cmd /c start D:\\gtfs_transit_system\\web_html\\index.html",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "silent"
+            }
+        },
+        {
+            "label": "3. Build & Run C Engine",
+            "type": "shell",
+            "command": "cmd /c D:\\gtfs_transit_system\\src_c\\build_c.bat",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "4. Build & Run C++ Router",
+            "type": "shell",
+            "command": "cmd /c D:\\gtfs_transit_system\\src_cpp\\build_cpp.bat",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        },
+        {
+            "label": "5. Build & Run Java Backend",
+            "type": "shell",
+            "command": "cmd /c D:\\gtfs_transit_system\\src_java\\run_java.bat",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        }
+    ]
+}

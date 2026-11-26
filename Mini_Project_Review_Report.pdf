@@ -1,0 +1,309 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents 6 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+endobj
+6 0 obj
+<< /Length 7085 >>
+stream
+q 0.15 0.25 0.45 rg 0.15 0.25 0.45 RG 1 w 45.0 806.89 m 550.28 806.89 l S Q
+BT /F1 8 Tf 0.4 0.4 0.4 rg 45.0 811.89 Td (GTFS TRANSIT INTELLIGENCE SYSTEM - MINI-PROJECT REVIEW) Tj ET
+BT /F1 8 Tf 0.4 0.4 0.4 rg 490.28 811.89 Td (VTU / 2026) Tj ET
+q 0.08 0.25 0.55 rg 45.0 746.89 505.28 55 re f Q
+BT /F2 16 Tf 1 1 1 rg 60.0 779.89 Td (MINI-PROJECT COMPREHENSIVE REVIEW REPORT) Tj ET
+BT /F1 10 Tf 0.85 0.92 1 rg 60.0 761.89 Td (Real-Time GTFS Transit Intelligence with Spatial-Temporal Bus Delay Forecasting & Dynamic Commute Routing) Tj ET
+BT /F2 9.5 Tf 0.1 0.2 0.4 rg 45.0 721.89 Td (Domain: Intelligent Transportation Systems \(ITS\) & Campus Transit Safety) Tj ET
+BT /F1 9.5 Tf 0.3 0.3 0.3 rg 45.0 704.39 Td (Target Division: Uttara Kannada NH-66 Coastal Transit Corridor \(NWKRTC / KSRTC\)) Tj ET
+BT /F1 9.5 Tf 0.3 0.3 0.3 rg 45.0 686.89 Td (Date: November 2026 | Evaluation: Mini-Project Review & Viva Voce) Tj ET
+BT /F1 9.5 Tf 0.2 0.45 0.2 rg 45.0 669.39 Td (Note: Explanations are written in simple, intuitive language for clear evaluation.) Tj ET
+q 0.93 0.95 0.98 rg 45.0 621.89 505.28 22 re f Q
+q 0.15 0.35 0.75 rg 45.0 621.89 5 22 re f Q
+BT /F2 12 Tf 0.1 0.2 0.45 rg 59.0 627.89 Td (CLARITY ON PROBLEM, EXISTING GAPS & NOVELTY - [25 Marks]) Tj ET
+BT /F2 10.5 Tf 0.12 0.24 0.48 rg 45.0 605.89 Td (Q1. What exact real-world problem are you solving, and why does it still exist?) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 45.0 589.89 Td (In coastal and semi-urban districts like Uttara Kannada \(Gokarna, Kumta, Honnavar, Bhatkal\), college) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 45.0 576.39 Td (students and daily commuters suffer from unpredictable bus delays \(20 to 60+ minutes\) due to highway) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 45.0 562.89 Td (road-widening, coastal monsoon showers, and single-lane bottlenecks.) Tj ET
+BT /F2 9.5 Tf 0.15 0.15 0.15 rg 45.0 545.39 Td (Why it still exists today:) Tj ET
+q 0.2 0.4 0.8 rg 57.0 530.89 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 527.89 Td (1. The Bird vs. Bus Fallacy \(Euclidean Trap\): Most navigation apps calculate distance as a straight) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 514.39 Td (line like a flying bird. But buses must curve around river estuaries and hills. In coastal areas, real) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 500.89 Td (road distance is up to 1.62x longer than straight-line distance!) Tj ET
+q 0.2 0.4 0.8 rg 57.0 486.39 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 483.39 Td (2. The Domino Effect \(Cascading Delays\): Public transit is sequential. If a bus loses 15 minutes at) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 469.89 Td (Stop 1, that delay compounds at Stop 5. Standard apps only show static timetables or delayed GPS dots) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 456.39 Td (without predicting cascading propagation.) Tj ET
+q 0.2 0.4 0.8 rg 57.0 441.89 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 438.89 Td (3. Lack of Institutional Linkage: When students arrive late because of a tyre puncture or highway) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 425.39 Td (jam, professors have zero verified proof. Students are unfairly marked absent and lose exam) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 411.89 Td (eligibility.) Tj ET
+q 0.98 0.98 0.95 rg 0.85 0.75 0.35 RG 1 w 45.0 315.39 505.28 89 re b Q
+BT /F2 9.5 Tf 0.6 0.4 0.05 rg 57.0 390.39 Td ([!] KID-SIMPLE EXPLANATION \(The River & Pizza Delivery\):) Tj ET
+BT /F1 9.5 Tf 0.25 0.2 0.1 rg 57.0 376.39 Td (Imagine ordering a pizza. A map shows the pizza shop is 2 km away, but there is a wide river in between) Tj ET
+BT /F1 9.5 Tf 0.25 0.2 0.1 rg 57.0 362.89 Td (with no bridge! The delivery boy has to drive 10 km around the river. That is why ordinary apps fail in) Tj ET
+BT /F1 9.5 Tf 0.25 0.2 0.1 rg 57.0 349.39 Td (coastal areas -- they measure straight lines, while we measure real asphalt roads!) Tj ET
+BT /F2 10.5 Tf 0.12 0.24 0.48 rg 45.0 319.89 Td (Q2. Name two existing systems solving this problem and state their exact limitations.) Tj ET
+q 0.18 0.28 0.48 rg 45.0 287.89 505 20 re f Q
+BT /F2 8.5 Tf 1 1 1 rg 51.0 293.89 Td (Existing System) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 181.0 293.89 Td (How It Operates) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 331.0 293.89 Td (Fatal Limitations) Tj ET
+q 1 1 1 rg 45.0 269.89 505 18 re f Q
+q 0.85 0.88 0.92 RG 0.5 w 45.0 269.89 505 18 re s Q
+BT /F1 8 Tf 0.15 0.15 0.15 rg 51.0 274.89 Td (1. Google Maps / Apple Maps) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 181.0 274.89 Td (Uses smartphone car speed probes.) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 331.0 274.89 Td (Treats buses like cars. Ignores passenger crowd boarding, sequential stop slack, and has no institutional college attendance link.) Tj ET
+q 0.96 0.97 0.99 rg 45.0 251.89 505 18 re f Q
+q 0.85 0.88 0.92 RG 0.5 w 45.0 251.89 505 18 re s Q
+BT /F1 8 Tf 0.15 0.15 0.15 rg 51.0 256.89 Td (2. Chalo / Where Is My Train) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 181.0 256.89 Td (Passive GPS tracker on city transit.) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 331.0 256.89 Td (Purely reactive \(shows where bus is, not what delay will be 3 stops ahead\). Fails completely in non-metro regional divisions with zero failover.) Tj ET
+BT /F2 10.5 Tf 0.12 0.24 0.48 rg 45.0 233.89 Td (Q3. What is your project's core novelty? Why should a user switch?) Tj ET
+q 0.2 0.4 0.8 rg 57.0 220.89 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 217.89 Td (1. Physical OSM Road Network Graph Snapping: We map bus stops onto physical OpenStreetMap street) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 204.39 Td (segments to measure actual road geometry, physical curvature, and the Network Tortuosity Index \(tau =) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 190.89 Td (d_road / d_euc\).) Tj ET
+q 0.2 0.4 0.8 rg 57.0 176.39 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 173.39 Td (2. Multi-Hop Spatial-Temporal Lag Memory: Instead of looking at isolated stops, our model remembers) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 159.89 Td (delays at stop \(t-1\) and stop \(t-2\) to forecast cascading congestion downstream.) Tj ET
+q 0.2 0.4 0.8 rg 57.0 145.39 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 142.39 Td (3. Bi-Directional Safety Command Center: Students check in with Name & USN. Teachers can type a) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 128.89 Td (specific USN \(e.g. 4VP22CS014\) to isolate that student's location, see their bus delay, and issue an) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 115.38999999999999 Td (official 1-Click Late Attendance Pass.) Tj ET
+q 0.2 0.4 0.8 rg 57.0 100.88999999999999 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 97.88999999999999 Td (4. Proactive Multi-Modal Alternative Solver: When delay exceeds 20 minutes, it automatically routes) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 84.38999999999999 Td (commuters to Konkan Railway DEMU trains \(saves 45 mins\) or river ferries \(saves 34 km road detour\).) Tj ET
+q 0.8 0.8 0.8 RG 0.5 w 45.0 40 m 550.28 40 l S Q
+BT /F1 8 Tf 0.5 0.5 0.5 rg 282.64 28 Td (Page 1) Tj ET
+BT /F1 8 Tf 0.5 0.5 0.5 rg 45.0 28 Td (Confidential - Academic Review Document) Tj ET
+
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents 8 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+endobj
+8 0 obj
+<< /Length 8297 >>
+stream
+q 0.15 0.25 0.45 rg 0.15 0.25 0.45 RG 1 w 45.0 806.89 m 550.28 806.89 l S Q
+BT /F1 8 Tf 0.4 0.4 0.4 rg 45.0 811.89 Td (GTFS TRANSIT INTELLIGENCE SYSTEM - MINI-PROJECT REVIEW) Tj ET
+BT /F1 8 Tf 0.4 0.4 0.4 rg 490.28 811.89 Td (VTU / 2026) Tj ET
+q 0.93 0.95 0.98 rg 45.0 761.89 505.28 22 re f Q
+q 0.15 0.35 0.75 rg 45.0 761.89 5 22 re f Q
+BT /F2 12 Tf 0.1 0.2 0.45 rg 59.0 767.89 Td (DEPTH OF ALGORITHMIC / MODEL UNDERSTANDING - [50 Marks]) Tj ET
+BT /F2 10.5 Tf 0.12 0.24 0.48 rg 45.0 745.89 Td (Q4. Which specific model or algorithm are you using, and why over alternatives?) Tj ET
+q 0.98 0.98 0.95 rg 0.85 0.75 0.35 RG 1 w 45.0 650.89 505.28 89 re b Q
+BT /F2 9.5 Tf 0.6 0.4 0.05 rg 57.0 725.89 Td ([!] IMPORTANT DISTINCTION: ML MODEL vs LLM:) Tj ET
+BT /F1 9.5 Tf 0.25 0.2 0.1 rg 57.0 711.89 Td (Crucial Review Point: Delay is NOT predicted by an LLM hallucinating numbers! A fast LightGBM) Tj ET
+BT /F1 9.5 Tf 0.25 0.2 0.1 rg 57.0 698.39 Td (regression model computes the exact minutes \(e.g. 24.5 mins\). Then, our Lightweight LLM Assistant) Tj ET
+BT /F1 9.5 Tf 0.25 0.2 0.1 rg 57.0 684.89 Td (explains the bottleneck in plain English and finds alternative trains or ferries.) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 45.0 661.39 Td (We benchmarked 5 distinct machine learning algorithms on 15,000 spatial-temporal trips:) Tj ET
+q 0.18 0.28 0.48 rg 45.0 627.89 505 20 re f Q
+BT /F2 8.5 Tf 1 1 1 rg 51.0 633.89 Td (Algorithm Tested) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 201.0 633.89 Td (MAE \(mins\)) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 271.0 633.89 Td (RMSE \(mins\)) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 341.0 633.89 Td (R2 Score) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 411.0 633.89 Td (Accuracy) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 481.0 633.89 Td (F1-Score) Tj ET
+q 1 1 1 rg 45.0 609.89 505 18 re f Q
+q 0.85 0.88 0.92 RG 0.5 w 45.0 609.89 505 18 re s Q
+BT /F1 8 Tf 0.15 0.15 0.15 rg 51.0 614.89 Td (Linear Regression \(Baseline\)) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 201.0 614.89 Td (1.562) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 271.0 614.89 Td (2.172) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 341.0 614.89 Td (0.925) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 411.0 614.89 Td (92.4%) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 481.0 614.89 Td (0.903) Tj ET
+q 0.96 0.97 0.99 rg 45.0 591.89 505 18 re f Q
+q 0.85 0.88 0.92 RG 0.5 w 45.0 591.89 505 18 re s Q
+BT /F1 8 Tf 0.15 0.15 0.15 rg 51.0 596.89 Td (Random Forest Regressor) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 201.0 596.89 Td (1.061) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 271.0 596.89 Td (1.334) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 341.0 596.89 Td (0.972) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 411.0 596.89 Td (92.9%) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 481.0 596.89 Td (0.909) Tj ET
+q 1 1 1 rg 45.0 573.89 505 18 re f Q
+q 0.85 0.88 0.92 RG 0.5 w 45.0 573.89 505 18 re s Q
+BT /F1 8 Tf 0.15 0.15 0.15 rg 51.0 578.89 Td (Gradient Boosting \(GBM\)) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 201.0 578.89 Td (0.994) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 271.0 578.89 Td (1.244) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 341.0 578.89 Td (0.975) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 411.0 578.89 Td (91.4%) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 481.0 578.89 Td (0.897) Tj ET
+q 0.96 0.97 0.99 rg 45.0 555.89 505 18 re f Q
+q 0.85 0.88 0.92 RG 0.5 w 45.0 555.89 505 18 re s Q
+BT /F1 8 Tf 0.15 0.15 0.15 rg 51.0 560.89 Td (XGBoost Regressor) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 201.0 560.89 Td (1.005) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 271.0 560.89 Td (1.263) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 341.0 560.89 Td (0.975) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 411.0 560.89 Td (93.6%) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 481.0 560.89 Td (0.919) Tj ET
+q 1 1 1 rg 45.0 537.89 505 18 re f Q
+q 0.85 0.88 0.92 RG 0.5 w 45.0 537.89 505 18 re s Q
+BT /F1 8 Tf 0.15 0.15 0.15 rg 51.0 542.89 Td (LightGBM \(Spatial-Temporal\)) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 201.0 542.89 Td (0.992) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 271.0 542.89 Td (1.247) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 341.0 542.89 Td (0.975) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 411.0 542.89 Td (93.7%) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 481.0 542.89 Td (0.920) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 45.0 525.89 Td (Why LightGBM was chosen: Best Mean Absolute Error \(0.992 mins, under 60 seconds error\), fastest) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 45.0 512.39 Td (sub-millisecond inference \(<1 ms\), and histogram-based splitting that handles non-linear road bottlenecks) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 45.0 498.89 Td (without memory bloat.) Tj ET
+BT /F2 10.5 Tf 0.12 0.24 0.48 rg 45.0 475.39 Td (Q5. What exact raw data does the system take, and how is it preprocessed?) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 45.0 459.39 Td (1. Raw GTFS Specifications: 6 standard transit feed files \(agency, routes, trips, stops, stop_times,) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 45.0 445.89 Td (shapes\).) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 45.0 428.39 Td (2. Authentic NWKRTC Timetables: Digitized official schedules across 8 regional corridor bus boards.) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 45.0 410.89 Td (3. 17 Physical Engineered Features Extracted from Raw Data:) Tj ET
+q 0.2 0.4 0.8 rg 57.0 396.39 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 393.39 Td (Temporal Context: hour_of_day, day_of_week, is_weekend, is_peak_hour \(8-10 AM, 5-8 PM\).) Tj ET
+q 0.2 0.4 0.8 rg 57.0 378.89 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 375.89 Td (Road Geometry: road_segment_distance_km, euclidean_distance_km, tortuosity_ratio, road_type,) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 362.39 Td (num_intersections.) Tj ET
+q 0.2 0.4 0.8 rg 57.0 347.89 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 344.89 Td (Cascading Lag Memory: lag_delay_prev_stop \(t-1\), lag_delay_2prev_stops \(t-2\), 3-stop rolling average,) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 331.39 Td (delay acceleration.) Tj ET
+q 0.2 0.4 0.8 rg 57.0 316.89 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 313.89 Td (Environmental: weather_condition \(Clear, Rain, Monsoon, Fog\), traffic_congestion_factor, crowd_index.) Tj ET
+BT /F2 10.5 Tf 0.12 0.24 0.48 rg 45.0 290.39 Td (Q6. Step-by-step explanation: How does your model process input internally?) Tj ET
+q 0.2 0.4 0.8 rg 57.0 277.39 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 274.39 Td (Step 1 \(Spatial Graph Snapping\): Dijkstra's shortest path snaps departure and arrival stops to OSM) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 260.89 Td (road coordinates, computing true physical road length and tortuosity.) Tj ET
+q 0.2 0.4 0.8 rg 57.0 246.39 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 243.39 Td (Step 2 \(Lag Window Retrieval\): Retrieves delay metrics from the two previous upstream stops \(t-1 and) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 229.89 Td (t-2\).) Tj ET
+q 0.2 0.4 0.8 rg 57.0 215.39 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 212.39 Td (Step 3 \(Mathematical Propagation Calculation\): Applies D_k = max\(0, gamma * D_{k-1} +) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 198.89 Td (delta_t_slowdown\(road, tau, c\) + delta_t_weather + delta_t_dwell - t_slack\).) Tj ET
+q 0.2 0.4 0.8 rg 57.0 184.39 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 181.39 Td (Step 4 \(Dual-Head Inference\): LightGBM Regressor outputs continuous delay \(e.g. 24.5m\); Classifier) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 167.89 Td (outputs status class \(On-Time / Moderate / Severe\).) Tj ET
+q 0.2 0.4 0.8 rg 57.0 153.39 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 150.39 Td (Step 5 \(Proactive Decision Trigger\): If delay > 20 mins, triggers Commuter Assistant LLM to generate) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 136.89 Td (alternative multi-modal travel paths.) Tj ET
+BT /F2 10.5 Tf 0.12 0.24 0.48 rg 45.0 113.38999999999999 Td (Q7. What output does it produce, and how do you measure performance?) Tj ET
+q 0.2 0.4 0.8 rg 57.0 100.38999999999999 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 97.38999999999999 Td (Outputs: Continuous delay minutes, ETA timestamps, punctuality badges \(On-Time / Late by +Xm\), and) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 83.88999999999999 Td (isolated student safety telemetry.) Tj ET
+q 0.8 0.8 0.8 RG 0.5 w 45.0 40 m 550.28 40 l S Q
+BT /F1 8 Tf 0.5 0.5 0.5 rg 282.64 28 Td (Page 2) Tj ET
+BT /F1 8 Tf 0.5 0.5 0.5 rg 45.0 28 Td (Confidential - Academic Review Document) Tj ET
+
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents 10 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+endobj
+10 0 obj
+<< /Length 6314 >>
+stream
+q 0.15 0.25 0.45 rg 0.15 0.25 0.45 RG 1 w 45.0 806.89 m 550.28 806.89 l S Q
+BT /F1 8 Tf 0.4 0.4 0.4 rg 45.0 811.89 Td (GTFS TRANSIT INTELLIGENCE SYSTEM - MINI-PROJECT REVIEW) Tj ET
+BT /F1 8 Tf 0.4 0.4 0.4 rg 490.28 811.89 Td (VTU / 2026) Tj ET
+q 0.2 0.4 0.8 rg 57.0 794.89 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 791.89 Td (Evaluation Metrics Stored on Disk: MAE: 0.992 mins | RMSE: 1.247 mins | R2: 0.975 | Accuracy: 93.7% |) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 778.39 Td (Macro F1: 0.920.) Tj ET
+BT /F2 9.5 Tf 0.15 0.15 0.15 rg 45.0 760.89 Td (Ablation Study \(Scientific Proof of Innovation\):) Tj ET
+q 0.18 0.28 0.48 rg 45.0 727.39 505 20 re f Q
+BT /F2 8.5 Tf 1 1 1 rg 51.0 733.39 Td (Experimental Stage) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 211.0 733.39 Td (Features Provided) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 391.0 733.39 Td (MAE) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 466.0 733.39 Td (Error Reduction) Tj ET
+q 1 1 1 rg 45.0 709.39 505 18 re f Q
+q 0.85 0.88 0.92 RG 0.5 w 45.0 709.39 505 18 re s Q
+BT /F1 8 Tf 0.15 0.15 0.15 rg 51.0 714.39 Td (Baseline \(Euclidean Only\)) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 211.0 714.39 Td (Straight line distance + hour) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 391.0 714.39 Td (2.98 mins) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 466.0 714.39 Td (0.0% \(Baseline\)) Tj ET
+q 0.96 0.97 0.99 rg 45.0 691.39 505 18 re f Q
+q 0.85 0.88 0.92 RG 0.5 w 45.0 691.39 505 18 re s Q
+BT /F1 8 Tf 0.15 0.15 0.15 rg 51.0 696.39 Td (+ OSM Physical Road Graph) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 211.0 696.39 Td (Physical road km + tortuosity + type) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 391.0 696.39 Td (2.56 mins) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 466.0 696.39 Td (14.3% Error Reduction) Tj ET
+q 1 1 1 rg 45.0 673.39 505 18 re f Q
+q 0.85 0.88 0.92 RG 0.5 w 45.0 673.39 505 18 re s Q
+BT /F1 8 Tf 0.15 0.15 0.15 rg 51.0 678.39 Td (+ Full Cascading Lag Windows) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 211.0 678.39 Td (Physical road + lag \(t-1, t-2\) + weather) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 391.0 678.39 Td (0.99 mins) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 466.0 678.39 Td (66.7% Error Reduction) Tj ET
+q 0.93 0.95 0.98 rg 45.0 631.39 505.28 22 re f Q
+q 0.15 0.35 0.75 rg 45.0 631.39 5 22 re f Q
+BT /F2 12 Tf 0.1 0.2 0.45 rg 59.0 637.39 Td (PROTOTYPE, CUSTOMER & BUSINESS VALUE - [25 Marks]) Tj ET
+BT /F2 10.5 Tf 0.12 0.24 0.48 rg 45.0 615.39 Td (Q8. Who is your exact paying customer vs end-user, and what single biggest pain point is solved?) Tj ET
+q 0.2 0.4 0.8 rg 57.0 602.39 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 599.39 Td (Paying Customer \(B2B / B2G\): College Administrations \(Govt Engineering College, SDM, VTU autonomous) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 585.89 Td (institutions\) and Regional Transit Divisions \(NWKRTC/KSRTC\).) Tj ET
+q 0.2 0.4 0.8 rg 57.0 571.39 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 568.39 Td (End-Users: Students \(commute certainty, academic safety\) and Faculty / Attendance Coordinators) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 554.89 Td (\(instant delay verification\).) Tj ET
+q 0.2 0.4 0.8 rg 57.0 540.39 3 3 re f Q
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 537.39 Td (Single Biggest Pain Point Solved: Academic attendance loss & dispute friction. Students stuck in) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 523.89 Td (legitimate breakdowns receive verifiable geotagged exemption passes, saving 45 minutes of transit) Tj ET
+BT /F1 9.5 Tf 0.15 0.15 0.15 rg 67.0 510.39 Td (travel time through automated failover and eliminating attendance disputes.) Tj ET
+q 0.93 0.95 0.98 rg 45.0 462.89 505.28 22 re f Q
+q 0.15 0.35 0.75 rg 45.0 462.89 5 22 re f Q
+BT /F2 12 Tf 0.1 0.2 0.45 rg 59.0 468.89 Td (POLYGLOT ARCHITECTURE: WHICH LANGUAGE IS USED FOR WHAT - [Architecture]) Tj ET
+q 0.18 0.28 0.48 rg 45.0 436.89 505 20 re f Q
+BT /F2 8.5 Tf 1 1 1 rg 51.0 442.89 Td (Language) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 151.0 442.89 Td (Directory / File) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 281.0 442.89 Td (Exact Role & Responsibility) Tj ET
+q 1 1 1 rg 45.0 418.89 505 18 re f Q
+q 0.85 0.88 0.92 RG 0.5 w 45.0 418.89 505 18 re s Q
+BT /F1 8 Tf 0.15 0.15 0.15 rg 51.0 423.89 Td (Python 3.10+) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 151.0 423.89 Td (app.py & src/) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 281.0 423.89 Td (Streamlit reactive web UI, LightGBM ML delay engine, GTFS generator, and incident tracker.) Tj ET
+q 0.96 0.97 0.99 rg 45.0 400.89 505 18 re f Q
+q 0.85 0.88 0.92 RG 0.5 w 45.0 400.89 505 18 re s Q
+BT /F1 8 Tf 0.15 0.15 0.15 rg 51.0 405.89 Td (HTML5 / JS / CSS) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 151.0 405.89 Td (web_html/) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 281.0 405.89 Td (Zero-dependency client with Leaflet Google Maps radar, running in any browser with no Python.) Tj ET
+q 1 1 1 rg 45.0 382.89 505 18 re f Q
+q 0.85 0.88 0.92 RG 0.5 w 45.0 382.89 505 18 re s Q
+BT /F1 8 Tf 0.15 0.15 0.15 rg 51.0 387.89 Td (C \(C99\)) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 151.0 387.89 Td (src_c/gtfs_engine.c) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 281.0 387.89 Td (Ultra-fast Haversine spatial geodesic distance engine and binary search timetable lookups.) Tj ET
+q 0.96 0.97 0.99 rg 45.0 364.89 505 18 re f Q
+q 0.85 0.88 0.92 RG 0.5 w 45.0 364.89 505 18 re s Q
+BT /F1 8 Tf 0.15 0.15 0.15 rg 51.0 369.89 Td (C++ \(C++17\)) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 151.0 369.89 Td (src_cpp/TransitRouter.cpp) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 281.0 369.89 Td (Object-oriented corridor graph routing and multi-modal transfer solver \(trains & ferries\).) Tj ET
+q 1 1 1 rg 45.0 346.89 505 18 re f Q
+q 0.85 0.88 0.92 RG 0.5 w 45.0 346.89 505 18 re s Q
+BT /F1 8 Tf 0.15 0.15 0.15 rg 51.0 351.89 Td (Java \(SE 11+\)) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 151.0 351.89 Td (src_java/) Tj ET
+BT /F1 8 Tf 0.15 0.15 0.15 rg 281.0 351.89 Td (Enterprise REST transit microservice backend and JSON data interchange endpoints.) Tj ET
+BT /F2 9.5 Tf 0.1 0.4 0.1 rg 45.0 334.89 Td (Maps & API Keys: Leaflet.js rendering direct Google Maps Roadmap & Satellite hybrid tiles. Zero) Tj ET
+BT /F2 9.5 Tf 0.1 0.4 0.1 rg 45.0 321.39 Td (API Keys and Zero Billing required \(100% free and portable\).) Tj ET
+q 0.8 0.8 0.8 RG 0.5 w 45.0 40 m 550.28 40 l S Q
+BT /F1 8 Tf 0.5 0.5 0.5 rg 282.64 28 Td (Page 3) Tj ET
+BT /F1 8 Tf 0.5 0.5 0.5 rg 45.0 28 Td (Confidential - Academic Review Document) Tj ET
+
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000133 00000 n 
+0000000230 00000 n 
+0000000332 00000 n 
+0000000474 00000 n 
+0000007611 00000 n 
+0000007753 00000 n 
+0000016102 00000 n 
+0000016245 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+22612
+%%EOF

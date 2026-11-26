@@ -1,0 +1,8 @@
+route_id,agency_id,route_short_name,route_long_name,route_type,route_color,route_text_color
+R_GOK_KUM,NWKRTC,101,Gokarna - Madangeri - Kumta Main Line,3,1E88E5,FFFFFF
+R_KUM_ANK_KAR,NWKRTC,102,Kumta - Ankola - Karwar Express (NH-66),3,E53935,FFFFFF
+R_GOK_COASTAL,NWKRTC,103,Gokarna - Belekan - Tadadi Coastal Shuttle,3,43A047,FFFFFF
+R_KUM_AGH,NWKRTC,104,Kumta - Hegade - Aghanashini Estuary Route,3,8E24AA,FFFFFF
+R_KUM_HON_BHA,NWKRTC,105,Kumta - Honnavar - Bhatkal South Corridor,3,FB8C00,FFFFFF
+R_KUM_SID,NWKRTC,106,Kumta - Katagal - Siddapura Ghat Route,3,00ACC1,FFFFFF
+R_BLR_GOK_EXP,NWKRTC,107,Bengaluru - Kumta - Gokarna Interstate Deluxe,3,3949AB,FFFFFF

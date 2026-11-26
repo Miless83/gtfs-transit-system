@@ -1,0 +1,310 @@
+"""
+Interactive Google Maps-style Leaflet Renderer
+Renders full interactive Google Maps street and satellite layers with live buses,
+student pins, incident photos, primary road curves, and alternate bypass routes.
+"""
+
+import json
+from typing import List, Dict, Any, Optional
+
+
+def render_google_map_html(
+    *args,
+    markers: Optional[List[Dict[str, Any]]] = None,
+    primary_route_polyline: Optional[List[List[float]]] = None,
+    alternate_routes: Optional[List[Dict[str, Any]]] = None,
+    center_lat: Optional[float] = None,
+    center_lon: Optional[float] = None,
+    zoom: int = 11,
+    height: int = 420,
+    **kwargs
+) -> str:
+    """
+    Generate an interactive Google Maps HTML component with primary & alternate roads.
+    Defensively handles any argument ordering (positional or keyword) safely.
+    """
+    # Handle polylines dict if passed
+    if "polylines" in kwargs and isinstance(kwargs["polylines"], dict):
+        poly_dict = kwargs["polylines"]
+        if primary_route_polyline is None:
+            primary_route_polyline = poly_dict.get("primary_road", [])
+        if alternate_routes is None:
+            alternate_routes = poly_dict.get("alternate_routes", [])
+
+    # Check positional args
+    if args:
+        if isinstance(args[0], (int, float)):
+            center_lat = float(args[0])
+            if len(args) > 1 and isinstance(args[1], (int, float)):
+                center_lon = float(args[1])
+        elif isinstance(args[0], list):
+            markers = args[0]
+            if len(args) > 1 and isinstance(args[1], list):
+                primary_route_polyline = args[1]
+            if len(args) > 2 and isinstance(args[2], list):
+                alternate_routes = args[2]
+
+    if markers is None:
+        markers = kwargs.get("markers", [])
+    if center_lat is None:
+        center_lat = 14.5050
+    if center_lon is None:
+        center_lon = 74.3850
+    markers_json = json.dumps(markers)
+    primary_poly_json = json.dumps(primary_route_polyline or [])
+    alt_routes_json = json.dumps(alternate_routes or [])
+
+    html = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <style>
+            html, body {{
+                margin: 0;
+                padding: 0;
+                height: 100%;
+                width: 100%;
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            }}
+            #map {{
+                width: 100%;
+                height: {height}px;
+                border-radius: 12px;
+                box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+            }}
+            .custom-popup .leaflet-popup-content-wrapper {{
+                border-radius: 10px;
+                padding: 4px;
+                box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+            }}
+            .custom-popup .leaflet-popup-content {{
+                margin: 10px 12px;
+                line-height: 1.4;
+                font-size: 13px;
+            }}
+            .marker-pulse {{
+                display: inline-block;
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                background: #EF4444;
+                box-shadow: 0 0 0 rgba(239, 68, 68, 0.6);
+                animation: pulse 1.6s infinite;
+            }}
+            @keyframes pulse {{
+                0% {{ box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }}
+                70% {{ box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }}
+                100% {{ box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }}
+            }}
+            .bus-icon {{
+                background: #1E3A8A;
+                color: white;
+                border-radius: 20px;
+                padding: 4px 10px;
+                font-weight: 700;
+                font-size: 11px;
+                border: 2px solid white;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                white-space: nowrap;
+            }}
+            .student-icon {{
+                background: #0284C7;
+                color: white;
+                border-radius: 20px;
+                padding: 4px 10px;
+                font-weight: 700;
+                font-size: 11px;
+                border: 2px solid white;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                white-space: nowrap;
+            }}
+            .dest-icon {{
+                background: #16A34A;
+                color: white;
+                border-radius: 20px;
+                padding: 4px 10px;
+                font-weight: 700;
+                font-size: 11px;
+                border: 2px solid white;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                white-space: nowrap;
+            }}
+            .incident-icon {{
+                background: #DC2626;
+                color: white;
+                border-radius: 20px;
+                padding: 4px 10px;
+                font-weight: 700;
+                font-size: 11px;
+                border: 2px solid white;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                white-space: nowrap;
+            }}
+            .map-legend {{
+                position: absolute;
+                bottom: 12px;
+                left: 12px;
+                z-index: 1000;
+                background: rgba(255, 255, 255, 0.94);
+                padding: 8px 14px;
+                border-radius: 8px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+                font-size: 11px;
+                line-height: 1.6;
+                color: #1E293B;
+                backdrop-filter: blur(4px);
+            }}
+            .legend-line {{
+                display: inline-block;
+                width: 22px;
+                height: 4px;
+                vertical-align: middle;
+                margin-right: 6px;
+                border-radius: 2px;
+            }}
+        </style>
+    </head>
+    <body>
+        <div id="map"></div>
+        <div class="map-legend">
+            <div><span class="legend-line" style="background: #2563EB;"></span> <b>Primary Road:</b> NH-66 Highway Route</div>
+            <div><span class="legend-line" style="background: #10B981; border-top: 2px dashed #10B981;"></span> <b>Alternate Road:</b> Coastal / Tadadi Bypass</div>
+            <div><span class="legend-line" style="background: #F59E0B; border-top: 2px dotted #F59E0B;"></span> <b>Alternate Rail:</b> Konkan Railway Line</div>
+        </div>
+        <script>
+            // 1. Google Maps Roadmap Layer
+            var googleRoadmap = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={{x}}&y={{y}}&z={{z}}', {{
+                maxZoom: 20,
+                attribution: '&copy; Google Maps &bull; NWKRTC Transit'
+            }});
+
+            var googleSatellite = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={{x}}&y={{y}}&z={{z}}', {{
+                maxZoom: 20,
+                attribution: '&copy; Google Satellite &bull; NWKRTC Transit'
+            }});
+
+            var osmRoadmap = L.tileLayer('https://{{s}}.tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap'
+            }});
+
+            var map = L.map('map', {{
+                center: [{center_lat}, {center_lon}],
+                zoom: {zoom},
+                layers: [googleRoadmap]
+            }});
+
+            var baseLayers = {{
+                "🗺️ Google Roadmap": googleRoadmap,
+                "🛰️ Google Satellite (Hybrid)": googleSatellite,
+                "🌐 OpenStreetMap": osmRoadmap
+            }};
+            L.control.layers(baseLayers, null, {{ position: 'topright' }}).addTo(map);
+
+            var bounds = [];
+
+            // 2. Add Markers
+            var markersData = {markers_json};
+            markersData.forEach(function(m) {{
+                var lat = m.lat || m.latitude;
+                var lon = m.lon || m.longitude;
+                if (!lat || !lon) return;
+
+                bounds.push([lat, lon]);
+
+                var iconHtml = "";
+                var mType = m.type || m.Category || "";
+
+                if (mType.includes("Bus")) {{
+                    iconHtml = '<div class="bus-icon">🚌 ' + (m.label || m.name || m.title || "Bus") + '</div>';
+                }} else if (mType.includes("Student") || mType.includes("Origin") || mType.includes("Waiting")) {{
+                    iconHtml = '<div class="student-icon">📍 ' + (m.label || m.name || m.title || "Student") + '</div>';
+                }} else if (mType.includes("Incident") || mType.includes("Puncture") || mType.includes("Breakdown")) {{
+                    iconHtml = '<div class="incident-icon"><span class="marker-pulse"></span> 🚨 ' + (m.label || m.name || "Incident") + '</div>';
+                }} else if (mType.includes("Destination")) {{
+                    iconHtml = '<div class="dest-icon">🏁 ' + (m.label || m.name || "Destination") + '</div>';
+                }} else {{
+                    iconHtml = '<div class="student-icon">📍 ' + (m.label || m.name || "Stop") + '</div>';
+                }}
+
+                var customIcon = L.divIcon({{
+                    className: 'custom-div-icon',
+                    html: iconHtml,
+                    iconSize: [null, null],
+                    iconAnchor: [30, 15]
+                }});
+
+                var marker = L.marker([lat, lon], {{ icon: customIcon }}).addTo(map);
+
+                var popupContent = '<div class="custom-popup">';
+                popupContent += '<strong style="font-size:14px; color:#1E3A8A;">' + (m.title || m.label || m.name || "Location") + '</strong><br>';
+                if (m.desc || m.description) {{
+                    popupContent += '<div style="margin-top:4px; color:#334155;">' + (m.desc || m.description) + '</div>';
+                }}
+                if (m.speed) {{
+                    popupContent += '<div style="font-size:12px; color:#10B981; margin-top:2px;">⚡ Speed: <b>' + m.speed + '</b></div>';
+                }}
+                if (m.delay !== undefined) {{
+                    popupContent += '<div style="font-size:12px; color:#EF4444;">⏱️ Delay: <b>' + m.delay + ' mins</b></div>';
+                }}
+                popupContent += '<div style="font-size:11px; color:#64748B; margin-top:4px;">GPS: ' + lat.toFixed(4) + '°N, ' + lon.toFixed(4) + '°E</div>';
+                popupContent += '</div>';
+
+                marker.bindPopup(popupContent);
+            }});
+
+            // 3. Draw Primary Highway Road (Blue Polyline following road bends)
+            var primaryCoords = {primary_poly_json};
+            if (primaryCoords && primaryCoords.length > 1) {{
+                var primaryLine = L.polyline(primaryCoords, {{
+                    color: '#2563EB',
+                    weight: 6,
+                    opacity: 0.90,
+                    lineJoin: 'round',
+                    lineCap: 'round'
+                }}).addTo(map);
+                primaryLine.bindPopup('<b>🔵 Primary Bus Route (NH-66 Coastal Highway)</b><br>Official scheduled bus corridor');
+
+                primaryCoords.forEach(function(c) {{ bounds.push(c); }});
+            }}
+
+            // 4. Draw Alternate Routes / Roads
+            var altRoutes = {alt_routes_json};
+            if (altRoutes && altRoutes.length > 0) {{
+                altRoutes.forEach(function(ar) {{
+                    var aLine = L.polyline(ar.coords, {{
+                        color: ar.color || '#10B981',
+                        weight: ar.weight || 4,
+                        opacity: 0.85,
+                        dashArray: ar.dash_array || '6, 8',
+                        lineJoin: 'round'
+                    }}).addTo(map);
+                    aLine.bindPopup('<b>' + ar.name + '</b><br>' + (ar.desc || ''));
+                }});
+            }}
+
+            // 5. Fit Bounds smoothly
+            if (bounds.length > 1) {{
+                map.fitBounds(bounds, {{ padding: [35, 35] }});
+            }}
+        </script>
+    </body>
+    </html>
+    """
+    return html

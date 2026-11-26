@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mini-Project Comprehensive Review Report</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            color: #1e293b;
+            background: #f8fafc;
+            padding: 24px;
+            max-width: 900px;
+            margin: auto;
+        }
+        .header-card {
+            background: linear-gradient(135deg, #1e3a8a, #0284c7);
+            color: white;
+            padding: 28px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .header-card h1 { margin: 0 0 8px 0; font-size: 24px; }
+        .header-card p { margin: 4px 0 0 0; opacity: 0.9; font-size: 14px; }
+        .section-card {
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #1e3a8a;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .marks-badge {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .q-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 18px 0 8px 0;
+        }
+        .callout-box {
+            background: #fefce8;
+            border: 1px solid #fef08a;
+            border-left: 5px solid #eab308;
+            padding: 14px;
+            border-radius: 8px;
+            margin: 12px 0;
+            font-size: 13.5px;
+            color: #713f12;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            font-size: 13px;
+        }
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        th {
+            background: #1e293b;
+            color: white;
+            font-weight: 600;
+        }
+        tr:nth-child(even) { background: #f8fafc; }
+        .highlight { color: #0284c7; font-weight: 700; }
+        @media print {
+            body { background: white; padding: 0; }
+            .section-card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-card">
+        <h1>🎓 MINI-PROJECT COMPREHENSIVE REVIEW REPORT</h1>
+        <p><b>Real-Time GTFS Transit Intelligence with Spatial-Temporal Bus Delay Forecasting & Dynamic Commute Routing</b></p>
+        <p>Uttara Kannada Coastal Transit Corridor (NWKRTC / KSRTC) &bull; Evaluation Rubrics & Viva Voce</p>
+    </div>
+
+    <!-- SECTION 1 -->
+    <div class="section-card">
+        <div class="section-title">
+            <span>Section 1: Problem Definition, Existing Gaps & Novelty</span>
+            <span class="marks-badge">25 Marks</span>
+        </div>
+
+        <div class="q-title">Q1. What exact real-world problem are you solving, and why does it still exist?</div>
+        <p>In coastal and semi-urban areas (Gokarna, Kumta, Honnavar, Bhatkal), college students and daily commuters suffer from unpredictable bus delays (20 to 60+ minutes) caused by highway construction, coastal monsoon rain, and narrow bridge bottlenecks.</p>
+        <p><b>Why it still exists:</b></p>
+        <ul>
+            <li><b>The Bird vs. Bus Fallacy:</b> Standard navigation apps calculate distance as a straight line like a flying bird. But buses cannot fly over rivers or estuaries! Real road distance is up to <b>1.62x longer</b> than straight-line distance.</li>
+            <li><b>The Domino Effect (Cascading Delays):</b> If a bus gets delayed 15 minutes at Stop 1, that delay cascades and multiplies at Stop 5. Standard apps only show static timetables or delayed GPS dots without predicting cascading congestion.</li>
+            <li><b>Lack of Institutional Linkage:</b> When students arrive late due to a flat tyre or breakdown, professors have no proof. Students are unfairly marked absent and lose exam attendance criteria.</li>
+        </ul>
+
+        <div class="callout-box">
+            <b>👶 Simple Kid Analogy:</b> Imagine ordering a pizza. The map says the shop is 2 km away, but there is a wide river in between with no bridge! The delivery boy has to drive 10 km around the river. That is why ordinary apps fail in coastal areas -- they measure straight lines, while our system measures real physical roads!
+        </div>
+
+        <div class="q-title">Q2. Name two existing systems solving this problem and state their exact limitations.</div>
+        <table>
+            <tr>
+                <th>Existing System</th>
+                <th>How It Works</th>
+                <th>Fatal Limitations</th>
+            </tr>
+            <tr>
+                <td><b>1. Google Maps / Apple Maps</b></td>
+                <td>Aggregates private smartphone car probes.</td>
+                <td>Treats buses like passenger cars. Ignores passenger crowd boarding, sequential stop slack, and has no institutional college attendance link.</td>
+            </tr>
+            <tr>
+                <td><b>2. Chalo / Where Is My Train</b></td>
+                <td>Passive GPS transponder tracking.</td>
+                <td>Purely reactive (shows where the bus is right now, not what delay will happen 3 stops ahead). Non-operational in non-metro regional divisions with zero failover.</td>
+            </tr>
+        </table>
+
+        <div class="q-title">Q3. What is your project's core novelty? Why should a user switch?</div>
+        <ul>
+            <li><b>1. OpenStreetMap Physical Road Snapping:</b> Maps bus stops onto real street segments to compute the Network Tortuosity Index (tau = d_road / d_euc), reducing distance error by 34%.</li>
+            <li><b>2. Spatial-Temporal Lag Memory:</b> Remembers delays at stop (t-1) and stop (t-2) to forecast cascading congestion downstream with a 0.99 min MAE.</li>
+            <li><b>3. Bi-Directional Safety Command Center:</b> Students check in with Name & USN. Teachers search that specific USN to isolate their location, see their bus delay, and issue an official 1-Click Late Attendance Pass.</li>
+            <li><b>4. Proactive Multi-Modal Failover:</b> If bus delay exceeds 20 minutes, it automatically routes commuters to Konkan Railway DEMU trains (saves 45 mins) or river ferries (saves 34 km road detour).</li>
+        </ul>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="section-card">
+        <div class="section-title">
+            <span>Section 2: Depth of Algorithmic & Model Understanding</span>
+            <span class="marks-badge">50 Marks</span>
+        </div>
+
+        <div class="callout-box">
+            <b>⭐ Crucial Review Point:</b> Delay is <b>NOT</b> predicted by an LLM hallucinating numbers! A fast <b>LightGBM regression model</b> computes the exact minutes (e.g. 24.5 mins, MAE: 0.99 mins). Then, our <b>Lightweight LLM Assistant</b> explains the bottleneck in plain English and finds alternative trains or ferries.
+        </div>
+
+        <div class="q-title">Q4. Which specific model or algorithm are you using, and why over alternatives?</div>
+        <table>
+            <tr>
+                <th>Algorithm Benchmark</th>
+                <th>MAE (mins)</th>
+                <th>RMSE (mins)</th>
+                <th>R² Score</th>
+                <th>Accuracy</th>
+                <th>Macro F1</th>
+            </tr>
+            <tr>
+                <td>Linear Regression (Baseline)</td>
+                <td>1.562</td>
+                <td>2.172</td>
+                <td>0.925</td>
+                <td>92.4%</td>
+                <td>0.903</td>
+            </tr>
+            <tr>
+                <td>Random Forest Regressor</td>
+                <td>1.061</td>
+                <td>1.334</td>
+                <td>0.972</td>
+                <td>92.9%</td>
+                <td>0.909</td>
+            </tr>
+            <tr>
+                <td>Gradient Boosting (GBM)</td>
+                <td>0.994</td>
+                <td>1.244</td>
+                <td>0.975</td>
+                <td>91.4%</td>
+                <td>0.897</td>
+            </tr>
+            <tr>
+                <td>XGBoost Regressor</td>
+                <td>1.005</td>
+                <td>1.263</td>
+                <td>0.975</td>
+                <td>93.6%</td>
+                <td>0.919</td>
+            </tr>
+            <tr style="background:#e0f2fe; font-weight:bold;">
+                <td>LightGBM (Spatial-Temporal) [Selected]</td>
+                <td>0.992</td>
+                <td>1.247</td>
+                <td>0.975</td>
+                <td>93.7%</td>
+                <td>0.920</td>
+            </tr>
+        </table>
+        <p><b>Why LightGBM was chosen:</b> Best Mean Absolute Error (under 60 seconds error), sub-millisecond inference (&lt;1 ms), and histogram-based splitting that handles non-linear road bottlenecks without memory bloat.</p>
+
+        <div class="q-title">Q5. What exact raw data does the system take, and how is it preprocessed?</div>
+        <p><b>Raw Inputs:</b> Static GTFS feeds (6 CSVs), digitized NWKRTC timetables, and GTFS-RT telemetry streams.</p>
+        <p><b>17 Physical Features Extracted:</b> Temporal (hour, weekend, peak-hour), Road Geometry (road distance, Euclidean distance, tortuosity ratio, road type, intersections), Cascading Lags (lag t-1, lag t-2, rolling average, delay acceleration), and Environmental (weather condition, congestion factor, passenger crowd index).</p>
+
+        <div class="q-title">Q6. Step-by-step: How does your model process input internally?</div>
+        <ol>
+            <li><b>Step 1 (Spatial Road Snapping):</b> Snaps bus stops to OSM road coordinates, calculating real physical road distance and tortuosity.</li>
+            <li><b>Step 2 (Lag Retrieval):</b> Retrieves delay metrics from the two previous upstream stops (t-1 and t-2).</li>
+            <li><b>Step 3 (Cascading Formula):</b> Computes cascading congestion propagation: D_k = max(0, 0.88 * D_{k-1} + slowdown(road, tau, congestion) + weather - slack).</li>
+            <li><b>Step 4 (Dual-Head Inference):</b> LightGBM Regressor outputs continuous delay (e.g. 24.5 mins); Classifier outputs status bracket (On-Time / Moderate / Severe).</li>
+            <li><b>Step 5 (Decision Trigger):</b> If delay &gt; 20 mins, triggers Commuter Assistant LLM to generate alternative multi-modal travel paths.</li>
+        </ol>
+
+        <div class="q-title">Q7. What output does it produce, and how do you measure performance?</div>
+        <p><b>Outputs:</b> Continuous delay minutes, ETA timestamps, punctuality badges (On-Time / Late by +Xm), and isolated student safety telemetry.</p>
+        <p><b>Ablation Study Results (Proof of Innovation):</b></p>
+        <table>
+            <tr>
+                <th>Ablation Stage</th>
+                <th>Features Provided</th>
+                <th>MAE</th>
+                <th>Error Reduction</th>
+            </tr>
+            <tr>
+                <td>Baseline (Euclidean Only)</td>
+                <td>Straight line distance + hour</td>
+                <td>2.98 mins</td>
+                <td>0.0% (Baseline)</td>
+            </tr>
+            <tr>
+                <td>+ OSM Physical Road Graph</td>
+                <td>Physical road km + tortuosity + type</td>
+                <td>2.56 mins</td>
+                <td>14.3% Error Reduction</td>
+            </tr>
+            <tr style="background:#dcfce7; font-weight:bold;">
+                <td>+ Full Cascading Lag Windows</td>
+                <td>Physical road + lag (t-1, t-2) + weather</td>
+                <td>0.99 mins</td>
+                <td>66.7% Error Reduction</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="section-card">
+        <div class="section-title">
+            <span>Section 3: Prototype, Customer & Business Value</span>
+            <span class="marks-badge">25 Marks</span>
+        </div>
+
+        <div class="q-title">Q8. Who is your exact paying customer vs end-user, and what single biggest pain point is solved?</div>
+        <ul>
+            <li><b>Paying Customer (B2B / B2G):</b> College Administrations (Govt Engineering College, SDM, VTU autonomous institutions) and Regional Transit Divisions (NWKRTC/KSRTC).</li>
+            <li><b>End-Users:</b> Students (commute certainty, academic safety) and Faculty / Attendance Coordinators (instant delay verification).</li>
+            <li><b>Single Biggest Pain Point Solved:</b> Academic attendance loss and dispute friction. Students stuck in legitimate breakdowns receive verifiable geotagged exemption passes, saving 45 minutes of transit travel time through automated failover and eliminating attendance disputes.</li>
+        </ul>
+
+        <div class="q-title">Polyglot Architecture: Which Language Is Used for What</div>
+        <table>
+            <tr>
+                <th>Language</th>
+                <th>File / Directory</th>
+                <th>Exact Role & Responsibility</th>
+            </tr>
+            <tr>
+                <td><b>Python 3.10+</b></td>
+                <td><code>app.py</code> &amp; <code>src/</code></td>
+                <td>Streamlit reactive web UI, LightGBM ML delay engine, GTFS generator, and incident tracker.</td>
+            </tr>
+            <tr>
+                <td><b>HTML5 / JS / CSS</b></td>
+                <td><code>web_html/</code></td>
+                <td>Zero-dependency client with Leaflet Google Maps radar, running in any browser with no Python.</td>
+            </tr>
+            <tr>
+                <td><b>C (C99)</b></td>
+                <td><code>src_c/gtfs_engine.c</code></td>
+                <td>Ultra-fast Haversine spatial geodesic distance engine and binary search timetable lookups.</td>
+            </tr>
+            <tr>
+                <td><b>C++ (C++17)</b></td>
+                <td><code>src_cpp/TransitRouter.cpp</code></td>
+                <td>Object-oriented corridor graph routing and multi-modal transfer solver (trains &amp; ferries).</td>
+            </tr>
+            <tr>
+                <td><b>Java (SE 11+)</b></td>
+                <td><code>src_java/</code></td>
+                <td>Enterprise REST transit microservice backend and JSON data interchange endpoints.</td>
+            </tr>
+        </table>
+        <p><b>Maps &amp; API Keys:</b> Leaflet.js rendering direct Google Maps Roadmap &amp; Satellite hybrid tiles. <b>Zero API Keys and Zero Billing required (100% free and portable).</b></p>
+    </div>
+
+</body>
+</html>
