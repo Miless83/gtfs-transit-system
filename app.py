@@ -24,6 +24,7 @@ from src.spatial_road_graph import BUS_STOPS_GEO, SpatialRoadNetworkGraph
 from src.gtfs_engine import GTFSEngine
 import src.incident_tracker as tracker
 from src.transit_trip_planner import TransitTripPlanner
+from src.commuter_assistant import CommuterAssistantLLM
 import streamlit.components.v1 as components
 from src.map_renderer import render_google_map_html
 from src.road_corridor_geometry import get_road_route_polylines, NH66_ROAD_WAYPOINTS, COASTAL_ALT_ROAD, KONKAN_RAIL_CORRIDOR
@@ -244,8 +245,13 @@ def get_trip_planner():
 def get_gtfs_engine():
     return GTFSEngine()
 
+@st.cache_resource
+def get_commuter_assistant():
+    return CommuterAssistantLLM()
+
 planner = get_trip_planner()
 gtfs_eng = get_gtfs_engine()
+assistant = get_commuter_assistant()
 
 # Cache live vehicle feed for 4s so GPS telemetry smoothly updates in real time
 @st.cache_data(ttl=4)
@@ -628,6 +634,31 @@ if not is_teacher:
 
         render_live_student_commute(plan_orig, plan_dest, time_mode, sim_time_choice)
 
+    # ── Passenger Commuter Assistant Chatbot (Outside 6s fragment) ─────────────
+    with st.expander("Ask Transit Assistant (Uttara Kannada)", expanded=False):
+        q_col1, q_col2 = st.columns([4, 1])
+        with q_col1:
+            user_q = st.text_input(
+                "Ask about delays, bus timings, or train/ferry alternatives:",
+                placeholder="e.g. Is my bus delayed? or Gokarna to Kumta bus timings",
+                key="student_chat_input",
+                label_visibility="collapsed",
+            )
+        with q_col2:
+            ask_clicked = st.button("Ask", type="primary", use_container_width=True, key="btn_ask_assistant")
+
+        if ask_clicked or user_q.strip():
+            query_text = user_q.strip() or "Is my bus delayed?"
+            now_hhmm = datetime.now().strftime("%H:%M") if time_mode == "Real-Time" else datetime.strptime(sim_time_choice, "%I:%M %p").strftime("%H:%M")
+            live_ctx_plan = planner.plan_trip(plan_orig, plan_dest, current_time_hhmm=now_hhmm) if plan_orig != plan_dest else {}
+            ctx = {
+                "predicted_delay": live_ctx_plan.get("predicted_delay_mins", 12),
+                "route": f"{BUS_STOPS_GEO[plan_orig]['name']} -> {BUS_STOPS_GEO[plan_dest]['name']}",
+                "stop": BUS_STOPS_GEO[plan_orig]["name"],
+            }
+            reply = assistant.answer_query(query_text, context=ctx)
+            st.markdown(f'<div class="m-card" style="margin-top:8px;">{reply}</div>', unsafe_allow_html=True)
+
 
 # ==============================================================================
 # PORTAL 2: TEACHER PORTAL (Matches ui_mockup_teacher_mobile_minimalist.png)
@@ -797,21 +828,16 @@ else:
         else:
             dc, dl = "delay-bad", f"+{s_delay} min"
 
-        rows_html += f"""
-        <div class="s-row">
-            <div class="s-row-left">
-                <div class="m-avatar-sm">{s_avt}</div>
-                <div>
-                    <div class="s-name">{s_name}</div>
-                    <div class="s-usn">{s_id}</div>
-                </div>
-            </div>
-            <div style="text-align:right;">
-                {sp}<br>
-                <span class="{dc}" style="display:inline-block; margin-top:4px;">{dl}</span>
-            </div>
-        </div>
-        """
+        rows_html += (
+            f'<div class="s-row">'
+            f'<div class="s-row-left">'
+            f'<div class="m-avatar-sm">{s_avt}</div>'
+            f'<div><div class="s-name">{s_name}</div><div class="s-usn">{s_id}</div></div>'
+            f'</div>'
+            f'<div style="text-align:right;">{sp}<br>'
+            f'<span class="{dc}" style="display:inline-block; margin-top:4px;">{dl}</span></div>'
+            f'</div>'
+        )
 
     st.markdown(f'<div class="m-card" style="padding:12px 18px;">{rows_html}</div>', unsafe_allow_html=True)
 

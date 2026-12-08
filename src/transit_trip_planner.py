@@ -8,12 +8,17 @@ Provides clear, simple travel predictions for students:
 - Alternate buses and alternate transport options (Konkan railway train, ferry, auto pool)
 """
 
+import os
 import math
+import joblib
+import pandas as pd
 from datetime import datetime, timedelta
 from typing import Dict, Any, List
 
 from src.spatial_road_graph import BUS_STOPS_GEO, haversine_distance_km, SpatialRoadNetworkGraph
 from src.timetable_parser import OFFICIAL_TIMETABLES, get_next_departure
+from src.feature_engineering import FEATURE_COLUMNS, ROAD_TYPE_MAP, WEATHER_MAP
+from src.gtfs_engine import fetch_live_uttara_kannada_weather
 
 # Authentic multi-modal options in Uttara Kannada
 MULTI_MODAL_ALTERNATIVES = {
@@ -100,6 +105,64 @@ class TransitTripPlanner:
     """
     def __init__(self):
         self.road_graph = SpatialRoadNetworkGraph()
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        reg_path = os.path.join(base_dir, "data", "models", "lgb_regressor.joblib")
+        clf_path = os.path.join(base_dir, "data", "models", "lgb_classifier.joblib")
+        self.lgb_reg = joblib.load(reg_path) if os.path.exists(reg_path) else None
+        self.lgb_clf = joblib.load(clf_path) if os.path.exists(clf_path) else None
+
+    def _build_ml_features(
+        self,
+        spatial: Dict[str, Any],
+        current_time_hhmm: str,
+        base_travel_mins: int,
+        weather_cond: str = "Clear",
+        reported_incident_delay: int = 0,
+    ) -> pd.DataFrame:
+        """Build the exact 17 spatial-temporal features expected by LightGBM."""
+        cur_h, _ = map(int, current_time_hhmm.split(":"))
+        now_dt = datetime.now()
+        day_of_week = now_dt.weekday()
+        is_weekend = 1 if day_of_week >= 5 else 0
+        is_peak_hour = 1 if (8 <= cur_h <= 10 or 17 <= cur_h <= 20) else 0
+
+        road_dist = float(spatial.get("road_distance_km", 15.0))
+        eucl_dist = float(spatial.get("euclidean_distance_km", road_dist / 1.3))
+        tortuosity = float(spatial.get("tortuosity_ratio", 1.3))
+        road_type_str = spatial.get("dominant_road_type", "secondary")
+        road_type_enc = ROAD_TYPE_MAP.get(road_type_str, 2)
+        intersections = int(spatial.get("total_intersections", 4))
+        weather_enc = WEATHER_MAP.get(weather_cond, 0)
+
+        congestion_factor = 1.45 if is_peak_hour and not is_weekend else (1.15 if is_peak_hour else 1.0)
+        crowd_index = 1.4 if is_peak_hour and not is_weekend else 0.9
+
+        # Upstream spatial-temporal lag windows (t-1, t-2)
+        lag_2prev = (4.0 if is_peak_hour else 1.5) + (reported_incident_delay * 0.2)
+        lag_prev = (6.5 if is_peak_hour else 2.5) + (reported_incident_delay * 0.35)
+        rolling_avg = (lag_prev + lag_2prev) / 2.0
+        delay_accel = lag_prev - lag_2prev
+
+        row = {
+            "hour_of_day": cur_h,
+            "day_of_week": day_of_week,
+            "is_weekend": is_weekend,
+            "is_peak_hour": is_peak_hour,
+            "weather_encoded": weather_enc,
+            "road_segment_distance_km": road_dist,
+            "euclidean_distance_km": eucl_dist,
+            "tortuosity_ratio": tortuosity,
+            "road_type_encoded": road_type_enc,
+            "num_intersections": intersections,
+            "scheduled_travel_time_min": float(base_travel_mins),
+            "traffic_congestion_factor": round(congestion_factor, 3),
+            "passenger_crowd_index": round(crowd_index, 2),
+            "lag_delay_prev_stop": round(lag_prev, 2),
+            "lag_delay_2prev_stops": round(lag_2prev, 2),
+            "lag_delay_rolling_avg_3stops": round(rolling_avg, 2),
+            "delay_acceleration": round(delay_accel, 2),
+        }
+        return pd.DataFrame([row])[FEATURE_COLUMNS]
 
     def plan_trip(
         self,
@@ -150,9 +213,26 @@ class TransitTripPlanner:
         if wait_mins is None or wait_mins < 0:
             wait_mins = 8
 
-        # Delay prediction (base delay + any incident delay like puncture)
-        base_delay = 4  # typical coastal traffic buffer
-        total_delay = base_delay + reported_incident_delay
+        # Live Uttara Kannada weather via Open-Meteo API -> feeds into LightGBM weather_encoded
+        weather_info = fetch_live_uttara_kannada_weather(orig_info["lat"], orig_info["lon"])
+        live_weather = weather_info.get("label", "Clear")
+
+        # ML Delay prediction using trained LightGBM model (lgb_regressor.joblib)
+        features_df = self._build_ml_features(
+            spatial=spatial,
+            current_time_hhmm=current_time_hhmm,
+            base_travel_mins=base_travel_mins,
+            weather_cond=live_weather,
+            reported_incident_delay=reported_incident_delay,
+        )
+        if self.lgb_reg is not None:
+            ml_delay = max(0, int(round(float(self.lgb_reg.predict(features_df)[0]))))
+            ml_model_used = "LightGBM Regressor (lgb_regressor.joblib)"
+        else:
+            ml_delay = 4
+            ml_model_used = "Fallback"
+        delay_class = int(self.lgb_clf.predict(features_df)[0]) if self.lgb_clf is not None else (2 if ml_delay > 15 else (1 if ml_delay > 5 else 0))
+        total_delay = ml_delay + reported_incident_delay
 
         # Arriving in mins = scheduled wait + delay
         bus_approaching_mins = max(1, wait_mins + total_delay)
@@ -277,6 +357,8 @@ class TransitTripPlanner:
             "bus_distance_away_km": bus_distance_away_km,
             "bus_arriving_in_mins": bus_approaching_mins,
             "predicted_delay_mins": total_delay,
+            "ml_model_used": ml_model_used,
+            "delay_class": delay_class,
             "is_severe_delay": total_delay > 20,
             "total_travel_time_mins": base_travel_mins,
             "estimated_arrival_at_stop": bus_arrival_at_stop.strftime("%I:%M %p"),

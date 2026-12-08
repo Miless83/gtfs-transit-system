@@ -9,13 +9,56 @@ import csv
 import zipfile
 import time
 import math
+import requests
 from datetime import datetime, timedelta
 from typing import Dict, List, Any, Optional
+
+try:
+    from google.transit import gtfs_realtime_pb2
+    HAS_GTFS_RT_PB = True
+except ImportError:
+    HAS_GTFS_RT_PB = False
 
 from src.timetable_parser import OFFICIAL_TIMETABLES
 from src.spatial_road_graph import BUS_STOPS_GEO, SpatialRoadNetworkGraph
 
-GTFS_DIR = r"D:\gtfs_transit_system\data\gtfs_raw"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GTFS_DIR = os.path.join(BASE_DIR, "data", "gtfs_raw")
+
+_WEATHER_CACHE = {"ts": 0.0, "label": "Clear", "rain_mm": 0.0, "source": "Fallback"}
+
+
+def fetch_live_uttara_kannada_weather(lat: float = 14.4285, lon: float = 74.4187) -> Dict[str, Any]:
+    """
+    Fetch real-time weather for Kumta / Uttara Kannada via Open-Meteo API (no key required).
+    Cached for 300s to keep UI instant; falls back cleanly to 'Clear' if offline.
+    """
+    now = time.time()
+    if now - _WEATHER_CACHE["ts"] < 300 and _WEATHER_CACHE["ts"] > 0:
+        return dict(_WEATHER_CACHE)
+    try:
+        url = (
+            f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
+            "&current=precipitation,rain,weather_code,wind_speed_10m&timezone=Asia%2FKolkata"
+        )
+        r = requests.get(url, timeout=3)
+        if r.status_code == 200:
+            cur = r.json().get("current", {})
+            rain_mm = float(cur.get("rain", cur.get("precipitation", 0.0)) or 0.0)
+            wcode = int(cur.get("weather_code", 0) or 0)
+            if rain_mm >= 7.5 or wcode in (65, 82, 95, 96, 99):
+                label = "Heavy Monsoon"
+            elif rain_mm > 0.2 or wcode in (51, 53, 55, 61, 63, 80, 81):
+                label = "Moderate Rain"
+            elif wcode in (45, 48):
+                label = "Coastal Fog"
+            else:
+                label = "Clear"
+            _WEATHER_CACHE.update({"ts": now, "label": label, "rain_mm": rain_mm, "source": "Open-Meteo Live API"})
+            return dict(_WEATHER_CACHE)
+    except Exception:
+        pass
+    return dict(_WEATHER_CACHE)
 
 class GTFSEngine:
     def __init__(self, output_dir: str = GTFS_DIR):
@@ -312,6 +355,55 @@ class GTFSEngine:
             feed_message["entity"].append(entity)
 
         return feed_message
+
+    def encode_gtfs_rt_protobuf(self, feed_dict: Dict[str, Any]) -> bytes:
+        """Encode GTFS-RT dict into standard binary Protocol Buffer (.pb) bytes."""
+        if not HAS_GTFS_RT_PB:
+            return b""
+        msg = gtfs_realtime_pb2.FeedMessage()
+        msg.header.gtfs_realtime_version = "2.0"
+        msg.header.timestamp = int(feed_dict.get("header", {}).get("timestamp", time.time()))
+        for ent in feed_dict.get("entity", []):
+            e = msg.entity.add()
+            e.id = str(ent["id"])
+            tu = ent.get("trip_update", {})
+            e.trip_update.trip.trip_id = str(tu.get("trip", {}).get("trip_id", ""))
+            e.trip_update.trip.route_id = str(tu.get("trip", {}).get("route_id", ""))
+            e.trip_update.delay = int(float(tu.get("delay_minutes", 0)) * 60)
+            veh = ent.get("vehicle", {})
+            pos = veh.get("position", {})
+            e.vehicle.trip.trip_id = str(veh.get("trip", {}).get("trip_id", ""))
+            e.vehicle.position.latitude = float(pos.get("latitude", 0.0))
+            e.vehicle.position.longitude = float(pos.get("longitude", 0.0))
+            e.vehicle.position.speed = float(pos.get("speed_kmh", 0.0)) / 3.6
+        return msg.SerializeToString()
+
+    def decode_gtfs_rt_protobuf(self, pb_bytes: bytes) -> Dict[str, Any]:
+        """Decode standard binary GTFS-RT Protocol Buffer (.pb) bytes."""
+        if not HAS_GTFS_RT_PB or not pb_bytes:
+            return {"entity": []}
+        msg = gtfs_realtime_pb2.FeedMessage()
+        msg.ParseFromString(pb_bytes)
+        entities = []
+        for e in msg.entity:
+            entities.append({
+                "id": e.id,
+                "trip_id": e.trip_update.trip.trip_id if e.HasField("trip_update") else e.vehicle.trip.trip_id,
+                "delay_sec": e.trip_update.delay if e.HasField("trip_update") else 0,
+                "lat": round(e.vehicle.position.latitude, 5) if e.HasField("vehicle") else None,
+                "lon": round(e.vehicle.position.longitude, 5) if e.HasField("vehicle") else None,
+            })
+        return {"version": msg.header.gtfs_realtime_version, "timestamp": msg.header.timestamp, "entity": entities}
+
+    def fetch_external_gtfs_rt_pb(self, feed_url: str, timeout: int = 5) -> Dict[str, Any]:
+        """Fetch & decode any external municipal GTFS-RT .pb URL, with fallback."""
+        try:
+            resp = requests.get(feed_url, timeout=timeout)
+            if resp.status_code == 200 and resp.content:
+                return self.decode_gtfs_rt_protobuf(resp.content)
+        except Exception:
+            pass
+        return self.generate_live_gtfs_rt_feed("normal")
 
 if __name__ == "__main__":
     engine = GTFSEngine()

@@ -4,9 +4,16 @@ Maps GTFS bus stops onto spatial road network graphs (OSM road topology)
 to compute actual road-segment distances instead of Euclidean distance.
 """
 
+import os
 import math
 import networkx as nx
 from typing import Dict, List, Tuple, Any
+
+try:
+    import osmnx as ox
+    HAS_OSMNX = True
+except ImportError:
+    HAS_OSMNX = False
 
 # Haversine distance formula (Euclidean / Great-Circle distance on sphere)
 def haversine_distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -51,8 +58,30 @@ class SpatialRoadNetworkGraph:
     def __init__(self):
         self.graph = nx.Graph()
         self.stop_snapped_nodes = {}
+        self.osm_graph = None
+        self.osm_undirected = None
+        self.osm_snapped_nodes = {}
+        self._load_osmnx_graph()
         self._build_road_graph()
         self._snap_all_bus_stops()
+
+    def _load_osmnx_graph(self):
+        """Load pre-cached Uttara Kannada OSMnx road graph if available."""
+        if not HAS_OSMNX:
+            return
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        graphml_path = os.path.join(base_dir, "data", "uttara_kannada_osm.graphml")
+        if not os.path.exists(graphml_path):
+            return
+        try:
+            self.osm_graph = ox.load_graphml(graphml_path)
+            self.osm_undirected = self.osm_graph.to_undirected()
+            for stop_id, stop_info in BUS_STOPS_GEO.items():
+                nid = ox.nearest_nodes(self.osm_graph, stop_info["lon"], stop_info["lat"])
+                self.osm_snapped_nodes[stop_id] = nid
+        except Exception:
+            self.osm_graph = None
+            self.osm_undirected = None
 
     def _build_road_graph(self):
         nodes = {
@@ -139,6 +168,47 @@ class SpatialRoadNetworkGraph:
         s1 = BUS_STOPS_GEO.get(stop_id_1, {"name": stop_id_1, "lat": 14.5, "lon": 74.3})
         s2 = BUS_STOPS_GEO.get(stop_id_2, {"name": stop_id_2, "lat": 14.4, "lon": 74.4})
         euclidean_dist = haversine_distance_km(s1["lat"], s1["lon"], s2["lat"], s2["lon"])
+
+        # Prefer real OSMnx shortest-path routing on cached Uttara Kannada road graph
+        if self.osm_undirected is not None and stop_id_1 in self.osm_snapped_nodes and stop_id_2 in self.osm_snapped_nodes:
+            u = self.osm_snapped_nodes[stop_id_1]
+            v = self.osm_snapped_nodes[stop_id_2]
+            if u != v:
+                try:
+                    osm_path = nx.shortest_path(self.osm_undirected, source=u, target=v, weight="length")
+                    road_m = 0.0
+                    road_types = []
+                    for i in range(len(osm_path) - 1):
+                        edata_dict = self.osm_undirected.get_edge_data(osm_path[i], osm_path[i + 1])
+                        best_edge = min(edata_dict.values(), key=lambda d: float(d.get("length", 0.0)))
+                        road_m += float(best_edge.get("length", 0.0))
+                        hw = best_edge.get("highway", "secondary")
+                        if isinstance(hw, list):
+                            hw = hw[0]
+                        road_types.append(str(hw).replace("_link", ""))
+                    road_dist = road_m / 1000.0
+                    if road_dist >= euclidean_dist * 0.85:
+                        road_type = max(set(road_types), key=road_types.count) if road_types else "trunk"
+                        intersections = max(1, len(osm_path) - 1)
+                        avg_speed = 55.0 if road_type in ("trunk", "primary") else 40.0
+                        tortuosity = road_dist / max(euclidean_dist, 0.01)
+                        underestimate_pct = ((road_dist - euclidean_dist) / max(road_dist, 0.01)) * 100.0
+                        return {
+                            "origin_stop": s1["name"],
+                            "destination_stop": s2["name"],
+                            "road_distance_km": round(road_dist, 2),
+                            "euclidean_distance_km": round(euclidean_dist, 2),
+                            "tortuosity_ratio": round(tortuosity, 2),
+                            "tortuosity_index": round(tortuosity, 2),
+                            "euclidean_underestimate_pct": round(underestimate_pct, 1),
+                            "dominant_road_type": road_type,
+                            "total_intersections": intersections,
+                            "estimated_free_flow_speed_kmh": avg_speed,
+                            "path_nodes": osm_path,
+                            "graph_source": "OSMnx (uttara_kannada_osm.graphml)"
+                        }
+                except (nx.NetworkXNoPath, nx.NodeNotFound):
+                    pass
 
         node1 = self.stop_snapped_nodes.get(stop_id_1, {}).get("road_node", "NODE_GOK_CENTER")
         node2 = self.stop_snapped_nodes.get(stop_id_2, {}).get("road_node", "NODE_KUMTA_MARKET")

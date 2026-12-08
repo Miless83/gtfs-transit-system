@@ -299,10 +299,13 @@ def render_google_map_html(
                 }});
             }}
 
-            // 5. Fit Bounds smoothly
+            // 5. Fit Bounds smoothly & ensure Leaflet resizes inside tabs/iframes
             if (bounds.length > 1) {{
                 map.fitBounds(bounds, {{ padding: [35, 35] }});
             }}
+            setTimeout(function() {{ map.invalidateSize(); }}, 250);
+            setTimeout(function() {{ map.invalidateSize(); }}, 800);
+            window.addEventListener('resize', function() {{ map.invalidateSize(); }});
         </script>
     </body>
     </html>
