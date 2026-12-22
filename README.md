@@ -131,3 +131,21 @@ $env:PYTHONPATH="D:\gtfs_transit_system;D:\site_packages"
 ```
 
 Open your browser at: `http://localhost:8501`
+
+---
+
+## 7. Automated Testing & Development Setup
+
+Production runtime dependencies for Streamlit Community Cloud remain minimal in `requirements.txt`. Development and automated test dependencies are isolated in `requirements-dev.txt`.
+
+### Install Test Dependencies
+```bash
+pip install -r requirements-dev.txt
+```
+
+### Run the Offline Test Suite
+Run `pytest` from the repository root (`pytest.ini` configures `testpaths = tests` and `pythonpath = .`):
+```bash
+python -m pytest -v
+```
+All tests run deterministically offline using temporary directories (`tmp_path`) and mocked HTTP calls so `data/` is never modified.
