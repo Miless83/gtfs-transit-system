@@ -178,10 +178,43 @@ def render_google_map_html(
                 margin-right: 6px;
                 border-radius: 2px;
             }}
+            .gmaps-blue-dot {{
+                width: 18px;
+                height: 18px;
+                border-radius: 50%;
+                background: #1A73E8;
+                border: 3px solid #FFFFFF;
+                box-shadow: 0 0 0 0 rgba(26, 115, 232, 0.55), 0 2px 6px rgba(0,0,0,0.35);
+                animation: gmaps-pulse 2s infinite;
+            }}
+            @keyframes gmaps-pulse {{
+                0%   {{ box-shadow: 0 0 0 0 rgba(26, 115, 232, 0.55), 0 2px 6px rgba(0,0,0,0.35); }}
+                70%  {{ box-shadow: 0 0 0 18px rgba(26, 115, 232, 0), 0 2px 6px rgba(0,0,0,0.35); }}
+                100% {{ box-shadow: 0 0 0 0 rgba(26, 115, 232, 0), 0 2px 6px rgba(0,0,0,0.35); }}
+            }}
+            .gmaps-locate-btn {{
+                position: absolute;
+                bottom: 34px;
+                right: 12px;
+                z-index: 1000;
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                background: #FFFFFF;
+                border: 1px solid #E5E7EB;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+                cursor: pointer;
+                font-size: 18px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }}
+            .gmaps-locate-btn:hover {{ background: #F3F4F6; }}
         </style>
     </head>
     <body>
         <div id="map"></div>
+        <button class="gmaps-locate-btn" title="Center on My Live Location" onclick="locateMe(true)">&#127919;</button>
         <div class="map-legend">
             <div><span class="legend-line" style="background: #2563EB;"></span> <b>Primary Road:</b> NH-66 Highway Route</div>
             <div><span class="legend-line" style="background: #10B981; border-top: 2px dashed #10B981;"></span> <b>Alternate Road:</b> Coastal / Tadadi Bypass</div>
@@ -233,6 +266,8 @@ def render_google_map_html(
 
                 if (mType.includes("Bus")) {{
                     iconHtml = '<div class="bus-icon">🚌 ' + (m.label || m.name || m.title || "Bus") + '</div>';
+                }} else if ((m.label || "").includes("My Live GPS")) {{
+                    iconHtml = '<div class="gmaps-blue-dot" title="My Live Location"></div>';
                 }} else if (mType.includes("Student") || mType.includes("Origin") || mType.includes("Waiting")) {{
                     iconHtml = '<div class="student-icon">📍 ' + (m.label || m.name || m.title || "Student") + '</div>';
                 }} else if (mType.includes("Incident") || mType.includes("Puncture") || mType.includes("Breakdown")) {{
@@ -307,21 +342,60 @@ def render_google_map_html(
             setTimeout(function() {{ map.invalidateSize(); }}, 800);
             window.addEventListener('resize', function() {{ map.invalidateSize(); }});
 
-            // 6. Plot user's live browser GPS pin when location permission is granted
-            if (navigator.geolocation) {{
-                navigator.geolocation.getCurrentPosition(function(pos) {{
-                    var uLat = pos.coords.latitude;
-                    var uLon = pos.coords.longitude;
-                    var gpsMarker = L.circleMarker([uLat, uLon], {{
-                        radius: 9,
-                        color: '#FFFFFF',
-                        weight: 3,
-                        fillColor: '#2563EB',
-                        fillOpacity: 1.0
-                    }}).addTo(map);
-                    gpsMarker.bindPopup('<b>&#128205; Your Live GPS Location</b><br>' + uLat.toFixed(4) + '°N, ' + uLon.toFixed(4) + '°E');
-                }}, function() {{}}, {{ enableHighAccuracy: true, timeout: 6000 }});
+            // 6. Google Maps-style live blue dot + translucent accuracy halo + Locate Me button
+            var userDotMarker = null;
+            var userHaloCircle = null;
+
+            function showUserBlueDot(uLat, uLon, accMeters, flyToUser) {{
+                if (userDotMarker) map.removeLayer(userDotMarker);
+                if (userHaloCircle) map.removeLayer(userHaloCircle);
+
+                userHaloCircle = L.circle([uLat, uLon], {{
+                    radius: Math.max(120, Math.min(accMeters || 250, 1500)),
+                    color: '#1A73E8',
+                    weight: 1,
+                    opacity: 0.35,
+                    fillColor: '#1A73E8',
+                    fillOpacity: 0.14
+                }}).addTo(map);
+
+                var blueDotIcon = L.divIcon({{
+                    className: 'custom-div-icon',
+                    html: '<div class="gmaps-blue-dot"></div>',
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12]
+                }});
+                userDotMarker = L.marker([uLat, uLon], {{ icon: blueDotIcon, zIndexOffset: 1000 }}).addTo(map);
+                userDotMarker.bindPopup(
+                    '<b>&#128205; Your Live Location</b><br>' +
+                    uLat.toFixed(5) + '°N, ' + uLon.toFixed(5) + '°E'
+                );
+                if (flyToUser) {{
+                    map.flyTo([uLat, uLon], 14, {{ duration: 0.8 }});
+                    userDotMarker.openPopup();
+                }}
             }}
+
+            function locateMe(flyToUser) {{
+                if (navigator.geolocation) {{
+                    navigator.geolocation.getCurrentPosition(
+                        function(pos) {{
+                            showUserBlueDot(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, flyToUser);
+                        }},
+                        function() {{
+                            fetch('https://ipwho.is/')
+                                .then(function(r) {{ return r.json(); }})
+                                .then(function(d) {{
+                                    if (d && d.success && d.latitude && d.longitude) {{
+                                        showUserBlueDot(d.latitude, d.longitude, 1000, flyToUser);
+                                    }}
+                                }}).catch(function() {{}});
+                        }},
+                        {{ enableHighAccuracy: true, timeout: 6000 }}
+                    );
+                }}
+            }}
+            locateMe(false);
         </script>
     </body>
     </html>
