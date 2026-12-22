@@ -240,18 +240,35 @@ function onPosition(pos) {{
   }} catch (e) {{}}
 }}
 
+function fallbackIpLocation(reason) {{
+  document.getElementById("gps-body").textContent = "Browser GPS blocked (" + reason + ") — checking approximate network location...";
+  fetch("https://ipwho.is/")
+    .then(r => r.json())
+    .then(d => {{
+      if (d && d.success && d.latitude && d.longitude) {{
+        onPosition({{ coords: {{ latitude: d.latitude, longitude: d.longitude }} }});
+      }} else {{
+        document.getElementById("gps-body").innerHTML =
+          `<span style="color:#B45309;">Could not auto-detect location (${{reason}}). Use the stop selector below to set your location on the Map &amp; Teacher Radar.</span>`;
+      }}
+    }})
+    .catch(() => {{
+      document.getElementById("gps-body").innerHTML =
+        `<span style="color:#B45309;">Browser location unavailable (${{reason}}). Use the stop selector below to set your location on the Map &amp; Teacher Radar.</span>`;
+    }});
+}}
+
 function onError(err) {{
-  document.getElementById("gps-body").innerHTML =
-    `<span style="color:#B45309;">Location permission unavailable (${{err.message}}). Allow location access in your browser bar to see your nearest bus stand countdown.</span>`;
+  fallbackIpLocation(err.message || "permission denied");
 }}
 
 function detectLocation() {{
   if (!navigator.geolocation) {{
-    document.getElementById("gps-body").textContent = "Geolocation is not supported by your browser.";
+    fallbackIpLocation("unsupported");
     return;
   }}
   document.getElementById("gps-body").textContent = "Detecting your live GPS location...";
-  navigator.geolocation.getCurrentPosition(onPosition, onError, {{ enableHighAccuracy: true, timeout: 10000 }});
+  navigator.geolocation.getCurrentPosition(onPosition, onError, {{ enableHighAccuracy: true, timeout: 6000 }});
 }}
 
 // Auto-detect silently if permission was already granted

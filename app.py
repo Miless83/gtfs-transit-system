@@ -577,8 +577,48 @@ if not is_teacher:
 
     # ── Live GPS Nearest Bus Stand & 1s Ticking Countdown ─────────────────────
     components.html(render_live_gps_countdown_html(), height=175)
+
+    loc_c1, loc_c2 = st.columns([3, 2])
+    with loc_c1:
+        manual_stop_id = st.selectbox(
+            "My Current Location / Nearest Stop:",
+            list(BUS_STOPS_GEO.keys()),
+            format_func=lambda x: BUS_STOPS_GEO[x]["name"],
+            index=default_orig_idx,
+            key="student_live_stop_pick",
+        )
+    with loc_c2:
+        st.write("")
+        if st.button("Share My Location to Map & Teacher", type="primary", use_container_width=True, key="btn_share_loc"):
+            if live_lat is not None and live_lon is not None:
+                s_lat, s_lon = live_lat, live_lon
+                loc_label = f"{BUS_STOPS_GEO[manual_stop_id]['name']} (Live GPS)"
+            else:
+                s_info = BUS_STOPS_GEO[manual_stop_id]
+                s_lat, s_lon = s_info["lat"], s_info["lon"]
+                loc_label = s_info["name"]
+            st.session_state["live_gps_lat"] = s_lat
+            st.session_state["live_gps_lon"] = s_lon
+            checkin_time = datetime.now().strftime("%I:%M:%S %p")
+            tracker.update_student_commute(
+                student_id=curr_student_id,
+                student_name=curr_student_name,
+                department=curr_dept,
+                commute_state=st.session_state.get("my_state", "WAITING"),
+                status_label=f"Live Location: {loc_label} ({checkin_time})",
+                origin=BUS_STOPS_GEO[manual_stop_id]["name"],
+                destination="College Campus / Kumta",
+                bus_number="Live GPS",
+                current_location=loc_label,
+                latitude=s_lat,
+                longitude=s_lon,
+                delay_mins=0,
+                timestamp=checkin_time,
+            )
+            st.success(f"Location shared at {checkin_time}: {loc_label} ({s_lat:.4f}°N, {s_lon:.4f}°E)")
+
     if live_lat is not None and live_lon is not None:
-        st.caption(f"Live GPS synced to Map & Teacher Radar: `{live_lat:.4f}°N, {live_lon:.4f}°E`")
+        st.caption(f"Live Location active on Map & Teacher Radar: `{live_lat:.4f}°N, {live_lon:.4f}°E`")
 
     # ── Route Selection (compact) ──────────────────────────────────────────────
     with st.expander("Route & Time Settings", expanded=False):
@@ -596,7 +636,6 @@ if not is_teacher:
     if plan_orig == plan_dest:
         st.warning("Origin and Destination cannot be the same.")
     else:
-        @st.fragment(run_every=6)
         def render_live_student_commute(p_orig, p_dest, mode, sim_val):
             now_dt = datetime.now()
             t_hhmm = now_dt.strftime("%H:%M") if mode == "Real-Time" else datetime.strptime(sim_val, "%I:%M %p").strftime("%H:%M")
@@ -652,9 +691,11 @@ if not is_teacher:
                  "label": f"{dest_geo['name']}", "title": f"Destination: {dest_geo['name']}",
                  "desc": f"ETA: {plan.get('estimated_destination_eta', '')}"}
             ]
-            if live_lat is not None and live_lon is not None:
+            cur_live_lat = st.session_state.get("live_gps_lat")
+            cur_live_lon = st.session_state.get("live_gps_lon")
+            if cur_live_lat is not None and cur_live_lon is not None:
                 st_markers.append({
-                    "lat": live_lat, "lon": live_lon, "type": "Student Location",
+                    "lat": cur_live_lat, "lon": cur_live_lon, "type": "Student Location",
                     "label": f"My Live GPS ({curr_student_name})",
                     "title": f"My Live GPS: {curr_student_name} ({curr_student_id})",
                     "desc": f"Live coordinates synced to Teacher Radar",
