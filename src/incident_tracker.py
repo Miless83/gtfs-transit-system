@@ -10,7 +10,8 @@ import uuid
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 
-DATA_DIR = r"D:\gtfs_transit_system\data"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(BASE_DIR, "data")
 INCIDENTS_FILE = os.path.join(DATA_DIR, "incidents", "incident_reports.json")
 STUDENTS_FILE = os.path.join(DATA_DIR, "incidents", "student_checkins.json")
 UPLOADS_DIR = os.path.join(DATA_DIR, "uploads")
@@ -414,3 +415,102 @@ def filter_students(query: str = "") -> List[Dict[str, Any]]:
         or q in s.get("bus_number", "").lower()
         or q in s.get("current_location", "").lower()
     ]
+
+
+_CORRIDOR_SPECS = (
+    {
+        "tokens": ("GOK",),
+        "route_codes": {"Kumta_Gokarna", "Gokarna_NWKSRTC_Stand"},
+        "bus_numbers": {"KA-47-F-1204"},
+        "keywords": ("gokarna", "aghanashini", "madangeri"),
+    },
+    {
+        "tokens": ("HON", "BHA"),
+        "route_codes": {"Kumta_Honnavar"},
+        "bus_numbers": {"KA-47-F-0982"},
+        "keywords": ("honnavar", "bhatkal", "dhareshwar"),
+    },
+    {
+        "tokens": ("ANK", "KAR"),
+        "route_codes": {"Kumta_Ankola_Karwar"},
+        "bus_numbers": {"KA-47-F-1550"},
+        "keywords": ("ankola", "karwar", "gangavali"),
+    },
+    {
+        "tokens": ("SID",),
+        "route_codes": {"Kumta_Siddapura"},
+        "bus_numbers": {"KA-47-F-0811"},
+        "keywords": ("siddapura", "yana", "urakeri"),
+    },
+)
+
+
+def _safe_int_delay(value: Any) -> int:
+    try:
+        return max(0, int(float(value or 0)))
+    except (TypeError, ValueError):
+        return 0
+
+
+def get_active_incident_delay(origin_stop_id: str, dest_stop_id: str) -> int:
+    """Return max active incident delay (mins) matching the planned stop corridor."""
+    orig_id = str(origin_stop_id or "").upper()
+    dest_id = str(dest_stop_id or "").upper()
+    corridor_ids = f"{orig_id} {dest_id}"
+
+    try:
+        from src.spatial_road_graph import BUS_STOPS_GEO
+        orig_name = str(BUS_STOPS_GEO.get(origin_stop_id, {}).get("name", "")).lower()
+        dest_name = str(BUS_STOPS_GEO.get(dest_stop_id, {}).get("name", "")).lower()
+    except Exception:
+        orig_name = orig_id.lower()
+        dest_name = dest_id.lower()
+
+    active_specs = [
+        spec for spec in _CORRIDOR_SPECS
+        if any(tok in corridor_ids for tok in spec["tokens"])
+    ]
+
+    # Stop code prefix tokens (e.g., GOK, HON, BHA, ANK, KAR, SID, KUM, AGH, MAD, GAN, YAN)
+    stop_prefixes = [
+        part for sid in (orig_id, dest_id)
+        for part in sid.split("_")
+        if len(part) >= 3 and part not in {"STP", "CHK", "NEW"}
+    ]
+
+    delays: List[int] = []
+    for inc in load_incidents():
+        if not isinstance(inc, dict):
+            continue
+        status = str(inc.get("status", "")).lower()
+        if any(term in status for term in ("resolved", "closed", "cleared")):
+            continue
+
+        route_code = str(inc.get("route_code", "") or "")
+        route_name = str(inc.get("route_name", "") or "").lower()
+        bus_number = str(inc.get("bus_number", "") or "").strip()
+        nearest_stop = str(inc.get("nearest_stop", "") or "").strip().lower()
+
+        matched = False
+        for spec in active_specs:
+            if (
+                route_code in spec["route_codes"]
+                or bus_number in spec["bus_numbers"]
+                or any(kw in route_name for kw in spec["keywords"])
+                or (nearest_stop and any(kw in nearest_stop for kw in spec["keywords"]))
+            ):
+                matched = True
+                break
+
+        if not matched and nearest_stop:
+            if (orig_name and (nearest_stop in orig_name or orig_name in nearest_stop)) or (
+                dest_name and (nearest_stop in dest_name or dest_name in nearest_stop)
+            ):
+                matched = True
+            elif any(pref.lower() in nearest_stop for pref in stop_prefixes if pref != "KUM"):
+                matched = True
+
+        if matched:
+            delays.append(_safe_int_delay(inc.get("estimated_delay_added", 0)))
+
+    return max(delays, default=0)

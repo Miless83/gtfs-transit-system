@@ -554,7 +554,8 @@ if not is_teacher:
         def render_live_student_commute(p_orig, p_dest, mode, sim_val):
             now_dt = datetime.now()
             t_hhmm = now_dt.strftime("%H:%M") if mode == "Real-Time" else datetime.strptime(sim_val, "%I:%M %p").strftime("%H:%M")
-            plan = planner.plan_trip(p_orig, p_dest, current_time_hhmm=t_hhmm)
+            active_inc_delay = tracker.get_active_incident_delay(p_orig, p_dest)
+            plan = planner.plan_trip(p_orig, p_dest, current_time_hhmm=t_hhmm, reported_incident_delay=active_inc_delay)
 
             delay_val = plan['predicted_delay_mins']
             if delay_val <= 5:
@@ -567,6 +568,11 @@ if not is_teacher:
                 d_pill = f'<span class="pill pill-red">+{delay_val}m delay</span>'
                 d_msg = "Severe delay — consider alternate route"
 
+            inc_badge = (
+                f'<span class="pill pill-red">+{active_inc_delay}m active incident delay</span>'
+                if active_inc_delay > 0 else ""
+            )
+
             # ── Hero ETA Card (Matches student mockup) ─────────────────────────
             st.markdown(f"""
             <div class="m-card">
@@ -576,6 +582,7 @@ if not is_teacher:
                 <div class="m-hero-sub">Arriving at {plan['estimated_arrival_at_stop']} &middot; {plan['bus_distance_away_km']} km away &middot; ETA {plan['estimated_destination_eta']}</div>
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                     {d_pill}
+                    {inc_badge}
                     <span style="font-size:13px; color:#6B7280;">{d_msg}</span>
                 </div>
             </div>
@@ -650,7 +657,8 @@ if not is_teacher:
         if ask_clicked or user_q.strip():
             query_text = user_q.strip() or "Is my bus delayed?"
             now_hhmm = datetime.now().strftime("%H:%M") if time_mode == "Real-Time" else datetime.strptime(sim_time_choice, "%I:%M %p").strftime("%H:%M")
-            live_ctx_plan = planner.plan_trip(plan_orig, plan_dest, current_time_hhmm=now_hhmm) if plan_orig != plan_dest else {}
+            ctx_inc_delay = tracker.get_active_incident_delay(plan_orig, plan_dest) if plan_orig != plan_dest else 0
+            live_ctx_plan = planner.plan_trip(plan_orig, plan_dest, current_time_hhmm=now_hhmm, reported_incident_delay=ctx_inc_delay) if plan_orig != plan_dest else {}
             ctx = {
                 "predicted_delay": live_ctx_plan.get("predicted_delay_mins", 12),
                 "route": f"{BUS_STOPS_GEO[plan_orig]['name']} -> {BUS_STOPS_GEO[plan_dest]['name']}",
