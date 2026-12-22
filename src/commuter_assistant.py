@@ -13,6 +13,38 @@ from typing import Dict, List, Any, Optional
 
 from src.timetable_parser import OFFICIAL_TIMETABLES
 from src.spatial_road_graph import BUS_STOPS_GEO, SpatialRoadNetworkGraph
+from src.transit_trip_planner import TransitTripPlanner
+import src.incident_tracker as tracker
+
+STOP_KEYWORD_ALIASES = [
+    ("gokarna checkpost", "STP_GOK_CHK"),
+    ("gokarna", "STP_GOK_01"),
+    ("gokarn", "STP_GOK_01"),
+    ("belekhan", "STP_BEL_01"),
+    ("belekan", "STP_BEL_01"),
+    ("tadadi", "STP_TAD_01"),
+    ("agragona", "STP_AGR_01"),
+    ("madangeri", "STP_MAD_01"),
+    ("gangavali", "STP_GAN_01"),
+    ("juga", "STP_JUG_01"),
+    ("kumta depot", "STP_KUM_NEW"),
+    ("kumta", "STP_KUM_01"),
+    ("college", "STP_KUM_01"),
+    ("campus", "STP_KUM_01"),
+    ("hegade", "STP_HEG_01"),
+    ("aghanashini", "STP_AGH_01"),
+    ("vanalli", "STP_VAN_01"),
+    ("ankola", "STP_ANK_01"),
+    ("karwar", "STP_KAR_01"),
+    ("honnavar", "STP_HON_01"),
+    ("honavar", "STP_HON_01"),
+    ("bhatkal", "STP_BHA_01"),
+    ("batkal", "STP_BHA_01"),
+    ("yana", "STP_YAN_01"),
+    ("siddapura", "STP_SID_01"),
+    ("siddapur", "STP_SID_01"),
+    ("kagal", "STP_KAP_01"),
+]
 
 # Multi-modal alternative transfer network for Uttara Kannada
 MULTI_MODAL_TRANSFERS = {
@@ -86,6 +118,62 @@ class CommuterAssistantLLM:
     """
     def __init__(self):
         self.road_net = SpatialRoadNetworkGraph()
+        self.planner = TransitTripPlanner()
+
+    def _extract_route_stops(self, prompt_lower: str) -> List[str]:
+        """Extract ordered Uttara Kannada stop IDs mentioned in a user query."""
+        matches = []
+        for alias, stop_id in STOP_KEYWORD_ALIASES:
+            idx = prompt_lower.find(alias)
+            if idx != -1:
+                matches.append((idx, stop_id))
+        matches.sort(key=lambda x: x[0])
+        ordered = []
+        for _, sid in matches:
+            if sid not in ordered:
+                ordered.append(sid)
+        return ordered
+
+    def _answer_live_route_query(self, orig_id: str, dest_id: str, prompt_lower: str) -> str:
+        """Use TransitTripPlanner + LightGBM + OSMnx + active incidents to answer live route & delay queries."""
+        now_hhmm = datetime.now().strftime("%H:%M")
+        active_inc = tracker.get_active_incident_delay(orig_id, dest_id)
+        plan = self.planner.plan_trip(
+            orig_id,
+            dest_id,
+            current_time_hhmm=now_hhmm,
+            reported_incident_delay=active_inc,
+        )
+        delay_mins = plan["predicted_delay_mins"]
+        delay_status = (
+            f"Severe Delay (+{delay_mins} mins)" if delay_mins > 20
+            else (f"Moderate Delay (+{delay_mins} mins)" if delay_mins > 5 else f"On-Time (+{delay_mins} mins)")
+        )
+        inc_note = f" *(includes +{active_inc} min active incident on corridor)*" if active_inc > 0 else ""
+
+        alt_buses_str = ", ".join(
+            f"{ab['time']} ({ab['service']})" for ab in plan.get("alternate_buses", [])[:3]
+        ) or "Check NWKRTC counter"
+
+        alts = plan.get("multi_modal_options", [])
+        alt_line = ""
+        if alts:
+            top = alts[0]
+            alt_line = (
+                f"\n- **Faster Alternative:** {top['mode']} — *{top['service_name']}* "
+                f"({top['fare']}, saves ~{top['time_saved_min']} mins)"
+            )
+
+        return (
+            f"🚌 **{plan['origin']} → {plan['destination']}** (`{plan['road_distance_km']} km` via OSMnx)\n\n"
+            f"- **Next Bus:** `{plan['bus_number']}` (Scheduled: **{plan['scheduled_departure']}**)\n"
+            f"- **Arriving at Stop:** in **~{plan['bus_arriving_in_mins']} mins** (`{plan['estimated_arrival_at_stop']}`)\n"
+            f"- **Predicted Delay ({plan.get('ml_model_used', 'LightGBM')}):** **{delay_status}**{inc_note}\n"
+            f"- **Destination ETA:** **{plan['estimated_destination_eta']}** (~{plan['total_travel_time_mins']} min travel)\n"
+            f"- **Upcoming Buses:** {alt_buses_str}"
+            f"{alt_line}\n\n"
+            f"📞 **NWKRTC Enquiry:** `08386-256233`"
+        )
 
     def check_proactive_alerts(self, predicted_delay_min: float, route_id: str, stop_name: str, scheduled_time: str) -> Optional[Dict[str, Any]]:
         """
@@ -139,9 +227,60 @@ class CommuterAssistantLLM:
         with timetable lookup, live ML delay estimates, and alternative options.
         """
         prompt_lower = user_prompt.lower()
+        stops_in_query = self._extract_route_stops(prompt_lower)
 
-        # 1. Check for delay / severe delay status
-        if any(w in prompt_lower for w in ["delay", "late", "traffic", "severe", "congestion"]):
+        # 0. Bengaluru / Intercity Express (check before stop routing)
+        if any(w in prompt_lower for w in ["bengaluru", "bangalore", "sleeper", "volvo", "night bus"]):
+            all_blr_buses = OFFICIAL_TIMETABLES.get("Kumta_Bengaluru_Special", {}).get("schedules", [])
+            matched_blr = [
+                b for b in all_blr_buses
+                if any(
+                    kw in (b.get("route") or b.get("to") or b.get("destination") or "").lower()
+                    for kw in ("bengaluru", "bangalore", "volvo", "sleeper")
+                )
+            ]
+            blr_buses = matched_blr or all_blr_buses
+            formatted_lines = [
+                f"- **{b.get('time', '')}**: {b.get('route') or b.get('to') or b.get('destination') or 'Bengaluru Express'}"
+                for b in blr_buses[:12]
+            ]
+            formatted = "\n".join(formatted_lines) if formatted_lines else "- No Bengaluru express services currently listed."
+            return (
+                f"🚍 **Bengaluru Intercity Express & Sleeper Timings:**\n\n"
+                f"{formatted}\n\n"
+                f"*(Advance reservation available at KSRTC counters or online)*."
+            )
+
+        # 0b. Dedicated Siddapura Ghat timetable query when user asks specifically about Siddapura without another origin
+        if "siddapura" in prompt_lower and len(stops_in_query) <= 1:
+            sid_schedules = OFFICIAL_TIMETABLES.get("Kumta_Siddapura", {}).get("schedules", [])
+            sid_trips = [
+                t.get("time", "")
+                for t in sid_schedules
+                if t.get("time") and "siddapura" in (t.get("destination") or t.get("to") or "").lower()
+            ][:8]
+            if sid_trips:
+                morning_sid = ", ".join(sid_trips[:4]) if sid_trips[:4] else "None listed"
+                afternoon_sid = ", ".join(sid_trips[4:]) if sid_trips[4:] else "None listed"
+                trips_section = (
+                    f"Major direct departures from Kumta Bus Stand:\n"
+                    f"- **Morning:** {morning_sid}\n"
+                    f"- **Afternoon / Evening:** {afternoon_sid}"
+                )
+            else:
+                trips_section = "No direct Siddapura departures currently listed in the official timetable."
+            return (
+                f"🏔️ **Kumta to Siddapura Ghat Sector Timetable (44 Daily Buses):**\n\n"
+                f"{trips_section}\n\n"
+                f"⚠️ *Note: Ghat section hairpin bends can add 8-15 mins during monsoon season.*"
+            )
+
+        # 0c. Dynamic Uttara Kannada route + live LightGBM delay lookup for ANY 2 stops (e.g. Kumta -> Bhatkal)
+        if len(stops_in_query) >= 2:
+            return self._answer_live_route_query(stops_in_query[0], stops_in_query[1], prompt_lower)
+
+        # 1. Check for delay / severe delay status (including common typos like 'dilay')
+        if any(w in prompt_lower for w in ["delay", "dilay", "dely", "late", "traffic", "severe", "congestion"]):
             pred_delay = context.get("predicted_delay", 24.5) if context else 24.5
             route = context.get("route", "Gokarna - Kumta Main Line") if context else "Gokarna - Kumta Main Line"
             stop = context.get("stop", "Gokarna Bus Stand") if context else "Gokarna Bus Stand"

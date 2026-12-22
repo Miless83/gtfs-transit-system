@@ -97,3 +97,17 @@ def test_proactive_alerts_threshold_behavior():
     )
     assert fallback_alert is not None
     assert len(fallback_alert["suggested_alternatives"]) == 1
+
+
+def test_kumta_to_bhatkal_live_route_and_delay_typo_query():
+    assistant = CommuterAssistantLLM()
+    reply = assistant.answer_query(
+        "when is the next bus from kumta to bhatkal and how much dilay it is"
+    )
+
+    assert "Kumta" in reply
+    assert "Bhatkal" in reply
+    assert "Next Bus:" in reply
+    assert "Predicted Delay" in reply
+    assert "Destination ETA:" in reply
+    assert "Konkan Railway" in reply
