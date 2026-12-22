@@ -6,6 +6,7 @@ student pins, incident photos, primary road curves, and alternate bypass routes.
 
 import json
 from typing import List, Dict, Any, Optional
+from src.spatial_road_graph import BUS_STOPS_GEO
 
 
 def render_google_map_html(
@@ -53,6 +54,10 @@ def render_google_map_html(
     markers_json = json.dumps(markers)
     primary_poly_json = json.dumps(primary_route_polyline or [])
     alt_routes_json = json.dumps(alternate_routes or [])
+    all_stops_json = json.dumps([
+        {"id": sid, "name": info["name"], "lat": info["lat"], "lon": info["lon"], "type": info.get("type", "Stop")}
+        for sid, info in BUS_STOPS_GEO.items()
+    ])
 
     html = f"""
     <!DOCTYPE html>
@@ -219,6 +224,7 @@ def render_google_map_html(
             <div><span class="legend-line" style="background: #2563EB;"></span> <b>Primary Road:</b> NH-66 Highway Route</div>
             <div><span class="legend-line" style="background: #10B981; border-top: 2px dashed #10B981;"></span> <b>Alternate Road:</b> Coastal / Tadadi Bypass</div>
             <div><span class="legend-line" style="background: #F59E0B; border-top: 2px dotted #F59E0B;"></span> <b>Alternate Rail:</b> Konkan Railway Line</div>
+            <div><span class="legend-line" style="background: #1A73E8; border-top: 2px dashed #1A73E8;"></span> <b>To Nearest Stop:</b> Route from Your Location</div>
         </div>
         <script>
             // 1. Google Maps Roadmap Layer
@@ -342,9 +348,78 @@ def render_google_map_html(
             setTimeout(function() {{ map.invalidateSize(); }}, 800);
             window.addEventListener('resize', function() {{ map.invalidateSize(); }});
 
-            // 6. Google Maps-style live blue dot + translucent accuracy halo + Locate Me button
+            // 6. Google Maps-style live blue dot + translucent accuracy halo + route to nearest bus stand
+            var ALL_STOPS = {all_stops_json};
             var userDotMarker = null;
             var userHaloCircle = null;
+            var nearestStopLine = null;
+            var nearestStopMarker = null;
+
+            function distKm(lat1, lon1, lat2, lon2) {{
+                var R = 6371.0;
+                var dLat = (lat2 - lat1) * Math.PI / 180;
+                var dLon = (lon2 - lon1) * Math.PI / 180;
+                var a = Math.sin(dLat/2)*Math.sin(dLat/2) +
+                        Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+                return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            }}
+
+            function drawRouteToNearestStop(uLat, uLon, flyToUser) {{
+                if (!ALL_STOPS || ALL_STOPS.length === 0) return;
+                var best = ALL_STOPS[0];
+                var bestD = Infinity;
+                ALL_STOPS.forEach(function(st) {{
+                    var d = distKm(uLat, uLon, st.lat, st.lon);
+                    if (d < bestD) {{ bestD = d; best = st; }}
+                }});
+
+                if (nearestStopLine) map.removeLayer(nearestStopLine);
+                if (nearestStopMarker) map.removeLayer(nearestStopMarker);
+
+                var distLabel = bestD < 1 ? Math.round(bestD * 1000) + ' m' : bestD.toFixed(1) + ' km';
+                var nsIcon = L.divIcon({{
+                    className: 'custom-div-icon',
+                    html: '<div class="student-icon" style="background:#1A73E8;">&#128655; Nearest: ' + best.name + ' (' + distLabel + ')</div>',
+                    iconSize: [null, null],
+                    iconAnchor: [40, 14]
+                }});
+                nearestStopMarker = L.marker([best.lat, best.lon], {{ icon: nsIcon, zIndexOffset: 900 }}).addTo(map);
+                nearestStopMarker.bindPopup(
+                    '<b>&#128655; Nearest Bus Stand / Stop</b><br>' +
+                    '<b>' + best.name + '</b> (' + best.type + ')<br>' +
+                    'Distance from you: <b>' + distLabel + '</b>'
+                );
+
+                // Draw dashed direct fallback immediately, then upgrade to real OSRM road route if reachable
+                nearestStopLine = L.polyline([[uLat, uLon], [best.lat, best.lon]], {{
+                    color: '#1A73E8', weight: 4, opacity: 0.85, dashArray: '6, 8'
+                }}).addTo(map);
+                nearestStopLine.bindPopup('<b>Route to ' + best.name + '</b> (' + distLabel + ')');
+
+                if (bestD < 150) {{
+                    var osrmUrl = 'https://router.project-osrm.org/route/v1/driving/' +
+                        uLon + ',' + uLat + ';' + best.lon + ',' + best.lat + '?overview=full&geometries=geojson';
+                    fetch(osrmUrl)
+                        .then(function(r) {{ return r.json(); }})
+                        .then(function(data) {{
+                            if (data && data.routes && data.routes.length > 0) {{
+                                var coords = data.routes[0].geometry.coordinates.map(function(c) {{ return [c[1], c[0]]; }});
+                                if (nearestStopLine) map.removeLayer(nearestStopLine);
+                                nearestStopLine = L.polyline(coords, {{
+                                    color: '#1A73E8', weight: 5, opacity: 0.9, dashArray: '8, 6'
+                                }}).addTo(map);
+                                var roadKm = (data.routes[0].distance / 1000).toFixed(1);
+                                var mins = Math.max(1, Math.round(data.routes[0].duration / 60));
+                                nearestStopLine.bindPopup('<b>Route to ' + best.name + '</b><br>' + roadKm + ' km (~' + mins + ' min)');
+                            }}
+                        }}).catch(function() {{}});
+                }}
+
+                if (flyToUser) {{
+                    map.fitBounds([[uLat, uLon], [best.lat, best.lon]], {{ padding: [55, 55], maxZoom: 15 }});
+                    nearestStopMarker.openPopup();
+                }}
+            }}
 
             function showUserBlueDot(uLat, uLon, accMeters, flyToUser) {{
                 if (userDotMarker) map.removeLayer(userDotMarker);
@@ -370,8 +445,8 @@ def render_google_map_html(
                     '<b>&#128205; Your Live Location</b><br>' +
                     uLat.toFixed(5) + '°N, ' + uLon.toFixed(5) + '°E'
                 );
+                drawRouteToNearestStop(uLat, uLon, flyToUser);
                 if (flyToUser) {{
-                    map.flyTo([uLat, uLon], 14, {{ duration: 0.8 }});
                     userDotMarker.openPopup();
                 }}
             }}
