@@ -6,8 +6,35 @@ Provides high-fidelity, road-following coordinate polylines for Uttara Kannada:
 3. Alternate Multi-Modal Rail Route (Konkan Railway corridor)
 """
 
+import requests
 from typing import List, Dict, Any, Tuple
 from src.spatial_road_graph import BUS_STOPS_GEO
+
+_OSRM_ROUTE_CACHE: Dict[Tuple[str, str], List[List[float]]] = {}
+
+
+def _fetch_osrm_polyline(orig_geo: Dict[str, Any], dest_geo: Dict[str, Any], cache_key: Tuple[str, str]) -> List[List[float]]:
+    """Fetch exact road-following polyline from OSRM (cached per stop pair)."""
+    if cache_key in _OSRM_ROUTE_CACHE:
+        return _OSRM_ROUTE_CACHE[cache_key]
+    try:
+        url = (
+            f"https://router.project-osrm.org/route/v1/driving/"
+            f"{orig_geo['lon']},{orig_geo['lat']};{dest_geo['lon']},{dest_geo['lat']}"
+            f"?overview=full&geometries=geojson"
+        )
+        r = requests.get(url, timeout=3)
+        if r.status_code == 200:
+            data = r.json()
+            routes = data.get("routes", [])
+            if routes:
+                coords = [[pt[1], pt[0]] for pt in routes[0]["geometry"]["coordinates"]]
+                if len(coords) > 2:
+                    _OSRM_ROUTE_CACHE[cache_key] = coords
+                    return coords
+    except Exception:
+        pass
+    return []
 
 # High-fidelity road curves along the NH-66 Coastal Highway corridor
 NH66_ROAD_WAYPOINTS = [
@@ -77,41 +104,38 @@ KONKAN_RAIL_CORRIDOR = [
 
 def get_road_route_polylines(origin_stop_id: str, dest_stop_id: str) -> Dict[str, Any]:
     """
-    Returns realistic road-following polylines for the primary highway
-    and alternative bypass routes.
+    Returns exact road-following polylines using live OSRM geometry (falling back
+    to NH-66 waypoints if offline) plus alternate bypass/rail routes.
     """
     orig_geo = BUS_STOPS_GEO.get(origin_stop_id, {"lat": 14.5432, "lon": 74.3188})
     dest_geo = BUS_STOPS_GEO.get(dest_stop_id, {"lat": 14.4285, "lon": 74.4187})
 
-    # Build primary road path
-    primary_coords: List[List[float]] = []
-
-    # If starting in Gokarna Town, follow town connector out to NH-66
-    if "GOK" in origin_stop_id:
-        primary_coords.extend(GOKARNA_TOWN_CONNECTOR)
-    else:
-        primary_coords.append([orig_geo["lat"], orig_geo["lon"]])
-
-    # Match slice of NH-66 waypoints between origin latitude and destination latitude
     min_lat = min(orig_geo["lat"], dest_geo["lat"])
     max_lat = max(orig_geo["lat"], dest_geo["lat"])
-
     nh66_slice = [
         [pt[1], pt[2]] for pt in NH66_ROAD_WAYPOINTS
-        if min_lat - 0.02 <= pt[1] <= max_lat + 0.02
+        if min_lat <= pt[1] <= max_lat
     ]
-
-    # Orient slice correctly (North-to-South vs South-to-North)
     if orig_geo["lat"] < dest_geo["lat"]:
-        nh66_slice.sort(key=lambda p: p[0])  # South to North
+        nh66_slice.sort(key=lambda p: p[0])
     else:
-        nh66_slice.sort(key=lambda p: p[0], reverse=True)  # North to South
+        nh66_slice.sort(key=lambda p: p[0], reverse=True)
 
-    for p in nh66_slice:
-        if not primary_coords or primary_coords[-1] != p:
-            primary_coords.append(p)
+    # 1. Prefer exact OSRM road-hugging geometry
+    primary_coords: List[List[float]] = _fetch_osrm_polyline(orig_geo, dest_geo, (origin_stop_id, dest_stop_id))
 
-    primary_coords.append([dest_geo["lat"], dest_geo["lon"]])
+    # 2. Fallback to corridor waypoints if offline
+    if not primary_coords:
+        if "GOK" in origin_stop_id:
+            primary_coords.extend(GOKARNA_TOWN_CONNECTOR)
+        else:
+            primary_coords.append([orig_geo["lat"], orig_geo["lon"]])
+
+        for p in nh66_slice:
+            if not primary_coords or primary_coords[-1] != p:
+                primary_coords.append(p)
+
+        primary_coords.append([dest_geo["lat"], dest_geo["lon"]])
 
     # Build Alternate Routes
     alternate_routes: List[Dict[str, Any]] = []
