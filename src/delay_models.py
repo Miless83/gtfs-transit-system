@@ -24,7 +24,8 @@ from sklearn.metrics import mean_absolute_error, root_mean_squared_error, r2_sco
 
 from src.feature_engineering import FEATURE_COLUMNS, generate_spatial_temporal_dataset
 
-MODELS_DIR = r"D:\gtfs_transit_system\data\models"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MODELS_DIR = os.path.join(BASE_DIR, "data", "models")
 
 class DelayModelPipeline:
     def __init__(self, models_dir: str = MODELS_DIR):

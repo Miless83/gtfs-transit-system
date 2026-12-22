@@ -8,8 +8,11 @@ import sys
 import os
 
 # Ensure project root is on sys.path
-sys.path.insert(0, r"D:\gtfs_transit_system")
-sys.path.insert(0, r"D:\site_packages")
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+if os.path.isdir(r"D:\site_packages") and r"D:\site_packages" not in sys.path:
+    sys.path.append(r"D:\site_packages")
 
 from src.gtfs_engine import GTFSEngine
 from src.feature_engineering import save_historical_dataset

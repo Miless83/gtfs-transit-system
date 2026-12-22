@@ -250,7 +250,8 @@ class GTFSEngine:
                 writer.writerow(["SHP_MASTER_NETWORK", s["lat"], s["lon"], seq, round(seq * 3.5, 2)])
                 seq += 1
 
-    def create_gtfs_zip(self, zip_filename: str = r"D:\gtfs_transit_system\data\gtfs_feed.zip") -> str:
+    def create_gtfs_zip(self, zip_filename: str = os.path.join(BASE_DIR, "data", "gtfs_feed.zip")) -> str:
+        os.makedirs(os.path.dirname(os.path.abspath(zip_filename)), exist_ok=True)
         with zipfile.ZipFile(zip_filename, 'w', zipfile.ZIP_DEFLATED) as zipf:
             for root, _, files in os.walk(self.output_dir):
                 for file in files:

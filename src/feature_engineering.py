@@ -11,6 +11,8 @@ import pandas as pd
 import numpy as np
 from typing import Tuple, Dict, Any
 
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 from src.spatial_road_graph import BUS_STOPS_GEO, SpatialRoadNetworkGraph
 
 ROAD_TYPE_MAP = {
@@ -185,7 +187,8 @@ FEATURE_COLUMNS = [
     "delay_acceleration"
 ]
 
-def save_historical_dataset(csv_path: str = r"D:\gtfs_transit_system\data\historical_bus_delays.csv"):
+def save_historical_dataset(csv_path: str = os.path.join(BASE_DIR, "data", "historical_bus_delays.csv")):
+    os.makedirs(os.path.dirname(os.path.abspath(csv_path)), exist_ok=True)
     df = generate_spatial_temporal_dataset(num_samples=15000)
     df.to_csv(csv_path, index=False)
     print(f"Historical bus delays dataset saved to {csv_path} with {len(df)} samples.")
