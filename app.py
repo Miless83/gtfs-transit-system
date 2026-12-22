@@ -25,7 +25,7 @@ from src.gtfs_engine import GTFSEngine
 import src.incident_tracker as tracker
 from src.transit_trip_planner import TransitTripPlanner
 from src.commuter_assistant import CommuterAssistantLLM
-from src.live_location_widget import render_live_gps_countdown_html
+from src.live_location_widget import render_live_gps_countdown_html, find_nearest_stop_and_next_bus
 import streamlit.components.v1 as components
 from src.map_renderer import render_google_map_html
 from src.road_corridor_geometry import get_road_route_polylines, NH66_ROAD_WAYPOINTS, COASTAL_ALT_ROAD, KONKAN_RAIL_CORRIDOR
@@ -535,14 +535,56 @@ if not is_teacher:
             )
             st.error(f"Incident #{new_rep['id']} sent to teachers with GPS coordinates.")
 
+    # ── Capture Live GPS from query_params & sync to Map + Teacher Radar ──────
+    try:
+        qp_lat = st.query_params.get("gps_lat")
+        qp_lon = st.query_params.get("gps_lon")
+        if qp_lat and qp_lon:
+            st.session_state["live_gps_lat"] = float(qp_lat)
+            st.session_state["live_gps_lon"] = float(qp_lon)
+    except Exception:
+        pass
+
+    live_lat = st.session_state.get("live_gps_lat")
+    live_lon = st.session_state.get("live_gps_lon")
+    default_orig_idx = 0
+
+    if live_lat is not None and live_lon is not None:
+        nearest_info = find_nearest_stop_and_next_bus(live_lat, live_lon)
+        stop_keys = list(BUS_STOPS_GEO.keys())
+        if nearest_info["stop_id"] in stop_keys:
+            default_orig_idx = stop_keys.index(nearest_info["stop_id"])
+
+        gps_sig = f"{curr_student_id}:{live_lat:.4f},{live_lon:.4f}"
+        if st.session_state.get("_last_gps_synced") != gps_sig:
+            checkin_time = datetime.now().strftime("%I:%M:%S %p")
+            tracker.update_student_commute(
+                student_id=curr_student_id,
+                student_name=curr_student_name,
+                department=curr_dept,
+                commute_state=st.session_state.get("my_state", "WAITING"),
+                status_label=f"Live GPS near {nearest_info['stop_name']} ({checkin_time})",
+                origin=nearest_info["stop_name"],
+                destination="College Campus / Kumta",
+                bus_number="Live GPS",
+                current_location=f"{nearest_info['stop_name']} (Live GPS)",
+                latitude=live_lat,
+                longitude=live_lon,
+                delay_mins=0,
+                timestamp=checkin_time,
+            )
+            st.session_state["_last_gps_synced"] = gps_sig
+
     # ── Live GPS Nearest Bus Stand & 1s Ticking Countdown ─────────────────────
     components.html(render_live_gps_countdown_html(), height=175)
+    if live_lat is not None and live_lon is not None:
+        st.caption(f"Live GPS synced to Map & Teacher Radar: `{live_lat:.4f}°N, {live_lon:.4f}°E`")
 
     # ── Route Selection (compact) ──────────────────────────────────────────────
     with st.expander("Route & Time Settings", expanded=False):
         col_orig, col_dest, col_tm = st.columns([2, 2, 2])
         with col_orig:
-            plan_orig = st.selectbox("Origin", list(BUS_STOPS_GEO.keys()), format_func=lambda x: BUS_STOPS_GEO[x]["name"], index=0)
+            plan_orig = st.selectbox("Origin", list(BUS_STOPS_GEO.keys()), format_func=lambda x: BUS_STOPS_GEO[x]["name"], index=default_orig_idx)
         with col_dest:
             plan_dest = st.selectbox("Destination", list(BUS_STOPS_GEO.keys()), format_func=lambda x: BUS_STOPS_GEO[x]["name"], index=16)
         with col_tm:
@@ -610,6 +652,13 @@ if not is_teacher:
                  "label": f"{dest_geo['name']}", "title": f"Destination: {dest_geo['name']}",
                  "desc": f"ETA: {plan.get('estimated_destination_eta', '')}"}
             ]
+            if live_lat is not None and live_lon is not None:
+                st_markers.append({
+                    "lat": live_lat, "lon": live_lon, "type": "Student Location",
+                    "label": f"My Live GPS ({curr_student_name})",
+                    "title": f"My Live GPS: {curr_student_name} ({curr_student_id})",
+                    "desc": f"Live coordinates synced to Teacher Radar",
+                })
             road_paths = get_road_route_polylines(p_orig, p_dest)
             with st.container(border=True):
                 st_gmap_html = render_google_map_html(

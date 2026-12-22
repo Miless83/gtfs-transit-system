@@ -226,6 +226,18 @@ function onPosition(pos) {{
   renderCountdown();
   if (timerId) clearInterval(timerId);
   timerId = setInterval(renderCountdown, 1000);
+
+  // Sync GPS coordinates to parent Streamlit query_params once so Map & Teacher Radar receive them
+  try {{
+    const pUrl = new URL(window.parent.location.href);
+    const curLat = parseFloat(pUrl.searchParams.get("gps_lat") || "0");
+    const curLon = parseFloat(pUrl.searchParams.get("gps_lon") || "0");
+    if (Math.abs(curLat - uLat) > 0.0005 || Math.abs(curLon - uLon) > 0.0005) {{
+      pUrl.searchParams.set("gps_lat", uLat.toFixed(5));
+      pUrl.searchParams.set("gps_lon", uLon.toFixed(5));
+      window.parent.location.replace(pUrl.toString());
+    }}
+  }} catch (e) {{}}
 }}
 
 function onError(err) {{

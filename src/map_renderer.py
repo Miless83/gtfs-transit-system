@@ -306,6 +306,22 @@ def render_google_map_html(
             setTimeout(function() {{ map.invalidateSize(); }}, 250);
             setTimeout(function() {{ map.invalidateSize(); }}, 800);
             window.addEventListener('resize', function() {{ map.invalidateSize(); }});
+
+            // 6. Plot user's live browser GPS pin when location permission is granted
+            if (navigator.geolocation) {{
+                navigator.geolocation.getCurrentPosition(function(pos) {{
+                    var uLat = pos.coords.latitude;
+                    var uLon = pos.coords.longitude;
+                    var gpsMarker = L.circleMarker([uLat, uLon], {{
+                        radius: 9,
+                        color: '#FFFFFF',
+                        weight: 3,
+                        fillColor: '#2563EB',
+                        fillOpacity: 1.0
+                    }}).addTo(map);
+                    gpsMarker.bindPopup('<b>&#128205; Your Live GPS Location</b><br>' + uLat.toFixed(4) + '°N, ' + uLon.toFixed(4) + '°E');
+                }}, function() {{}}, {{ enableHighAccuracy: true, timeout: 6000 }});
+            }}
         </script>
     </body>
     </html>
