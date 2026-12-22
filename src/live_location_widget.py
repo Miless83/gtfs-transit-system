@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import Dict, Any, List, Optional
 
 from src.spatial_road_graph import BUS_STOPS_GEO, haversine_distance_km
-from src.timetable_parser import OFFICIAL_TIMETABLES, get_next_departure
+from src.timetable_parser import OFFICIAL_TIMETABLES, get_next_departure, now_ist
 
 STOP_TO_TIMETABLE_KEY = {
     "STP_GOK_01": "Gokarna_NWKSRTC_Stand",
@@ -50,7 +50,7 @@ def find_nearest_stop_and_next_bus(
 ) -> Dict[str, Any]:
     """Find the nearest bus stop/stand to (lat, lon) and its next departing bus."""
     if current_time_hhmm is None:
-        current_time_hhmm = datetime.now().strftime("%H:%M")
+        current_time_hhmm = now_ist().strftime("%H:%M")
 
     nearest_id = None
     nearest_dist = float("inf")

@@ -16,7 +16,15 @@ NOTE: All times are departure times. Timings subject to change.
 """
 
 import json
+from datetime import datetime, timezone, timedelta
 from typing import Dict, List, Any
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def now_ist() -> datetime:
+    """Return current wall-clock time in Asia/Kolkata (IST) regardless of server timezone."""
+    return datetime.now(IST)
 
 # ============================================================
 # IMAGE 1: GOKARNA NWKSRTC BUS STAND — BUS TIMINGS FROM GOKARNA
@@ -654,16 +662,24 @@ def get_next_departure(route_key: str, current_time_hhmm: str) -> Dict[str, Any]
             "route": route_key,
             "next_departure": next_dep,
             "wait_minutes": wait,
+            "is_tomorrow": False,
             "total_upcoming_today": len(upcoming),
             "upcoming_list": upcoming[:6],
         }
     else:
+        sorted_times = sorted(set(times))
+        first_dep = sorted_times[0] if sorted_times else None
+        wait = 10
+        if first_dep:
+            h, m = map(int, first_dep.split(":"))
+            wait = (24 * 60 - cur_minutes) + (h * 60 + m)
         return {
             "route": route_key,
-            "next_departure": times[0] if times else None,
-            "wait_minutes": 10,
-            "message": "Next regular loop",
-            "upcoming_list": sorted(set(times))[:6] if times else [],
+            "next_departure": f"{first_dep} (Tomorrow)" if first_dep else None,
+            "wait_minutes": wait,
+            "is_tomorrow": True,
+            "message": "Next service tomorrow morning",
+            "upcoming_list": sorted_times[:6],
         }
 
 

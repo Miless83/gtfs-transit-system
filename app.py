@@ -19,7 +19,7 @@ import numpy as np
 import time
 from datetime import datetime, timedelta
 
-from src.timetable_parser import OFFICIAL_TIMETABLES
+from src.timetable_parser import OFFICIAL_TIMETABLES, now_ist
 from src.spatial_road_graph import BUS_STOPS_GEO, SpatialRoadNetworkGraph
 from src.gtfs_engine import GTFSEngine
 import src.incident_tracker as tracker
@@ -637,7 +637,7 @@ if not is_teacher:
         st.warning("Origin and Destination cannot be the same.")
     else:
         def render_live_student_commute(p_orig, p_dest, mode, sim_val):
-            now_dt = datetime.now()
+            now_dt = now_ist()
             t_hhmm = now_dt.strftime("%H:%M") if mode == "Real-Time" else datetime.strptime(sim_val, "%I:%M %p").strftime("%H:%M")
             active_inc_delay = tracker.get_active_incident_delay(p_orig, p_dest)
             plan = planner.plan_trip(p_orig, p_dest, current_time_hhmm=t_hhmm, reported_incident_delay=active_inc_delay)
@@ -756,7 +756,7 @@ if not is_teacher:
 
         if ask_clicked or user_q.strip():
             query_text = user_q.strip() or "Is my bus delayed?"
-            now_hhmm = datetime.now().strftime("%H:%M") if time_mode == "Real-Time" else datetime.strptime(sim_time_choice, "%I:%M %p").strftime("%H:%M")
+            now_hhmm = now_ist().strftime("%H:%M") if time_mode == "Real-Time" else datetime.strptime(sim_time_choice, "%I:%M %p").strftime("%H:%M")
             ctx_inc_delay = tracker.get_active_incident_delay(plan_orig, plan_dest) if plan_orig != plan_dest else 0
             live_ctx_plan = planner.plan_trip(plan_orig, plan_dest, current_time_hhmm=now_hhmm, reported_incident_delay=ctx_inc_delay) if plan_orig != plan_dest else {}
             ctx = {

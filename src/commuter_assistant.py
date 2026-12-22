@@ -11,7 +11,7 @@ import re
 from datetime import datetime, timedelta
 from typing import Dict, List, Any, Optional
 
-from src.timetable_parser import OFFICIAL_TIMETABLES
+from src.timetable_parser import OFFICIAL_TIMETABLES, now_ist
 from src.spatial_road_graph import BUS_STOPS_GEO, SpatialRoadNetworkGraph
 from src.transit_trip_planner import TransitTripPlanner
 import src.incident_tracker as tracker
@@ -136,7 +136,7 @@ class CommuterAssistantLLM:
 
     def _answer_live_route_query(self, orig_id: str, dest_id: str, prompt_lower: str) -> str:
         """Use TransitTripPlanner + LightGBM + OSMnx + active incidents to answer live route & delay queries."""
-        now_hhmm = datetime.now().strftime("%H:%M")
+        now_hhmm = now_ist().strftime("%H:%M")
         active_inc = tracker.get_active_incident_delay(orig_id, dest_id)
         plan = self.planner.plan_trip(
             orig_id,

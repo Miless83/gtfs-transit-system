@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 from typing import Dict, Any, List
 
 from src.spatial_road_graph import BUS_STOPS_GEO, haversine_distance_km, SpatialRoadNetworkGraph
-from src.timetable_parser import OFFICIAL_TIMETABLES, get_next_departure
+from src.timetable_parser import OFFICIAL_TIMETABLES, get_next_departure, now_ist
 from src.feature_engineering import FEATURE_COLUMNS, ROAD_TYPE_MAP, WEATHER_MAP
 from src.gtfs_engine import fetch_live_uttara_kannada_weather
 
@@ -296,9 +296,10 @@ class TransitTripPlanner:
             }
         ]
 
-        # Calculate live ETA
+        # Calculate live ETA in IST
         cur_h, cur_m = map(int, current_time_hhmm.split(":"))
-        now_dt = datetime.now().replace(hour=cur_h, minute=cur_m, second=datetime.now().second)
+        ist_now = now_ist()
+        now_dt = ist_now.replace(hour=cur_h, minute=cur_m, second=ist_now.second)
 
         bus_arrival_at_stop = now_dt + timedelta(minutes=bus_approaching_mins)
         dest_arrival = bus_arrival_at_stop + timedelta(minutes=base_travel_mins)
