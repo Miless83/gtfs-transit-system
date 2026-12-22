@@ -25,6 +25,7 @@ from src.gtfs_engine import GTFSEngine
 import src.incident_tracker as tracker
 from src.transit_trip_planner import TransitTripPlanner
 from src.commuter_assistant import CommuterAssistantLLM
+from src.live_location_widget import render_live_gps_countdown_html
 import streamlit.components.v1 as components
 from src.map_renderer import render_google_map_html
 from src.road_corridor_geometry import get_road_route_polylines, NH66_ROAD_WAYPOINTS, COASTAL_ALT_ROAD, KONKAN_RAIL_CORRIDOR
@@ -533,6 +534,9 @@ if not is_teacher:
                 image_ext=ext
             )
             st.error(f"Incident #{new_rep['id']} sent to teachers with GPS coordinates.")
+
+    # ── Live GPS Nearest Bus Stand & 1s Ticking Countdown ─────────────────────
+    components.html(render_live_gps_countdown_html(), height=175)
 
     # ── Route Selection (compact) ──────────────────────────────────────────────
     with st.expander("Route & Time Settings", expanded=False):
