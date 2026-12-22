@@ -166,13 +166,19 @@ class CommuterAssistantLLM:
 
         # 2. Check for Gokarna bus schedules
         if "gokarna" in prompt_lower and ("kumta" in prompt_lower or "bus" in prompt_lower or "time" in prompt_lower or "schedule" in prompt_lower):
-            gok_sch = OFFICIAL_TIMETABLES["Gokarna_NWKSRTC_Stand"]["schedules"]
-            kumta_buses = [s["time"] for s in gok_sch if "kumta" in s["destination"].lower()][:10]
+            gok_sch = OFFICIAL_TIMETABLES.get("Gokarna_NWKSRTC_Stand", {}).get("schedules", [])
+            kumta_buses = [
+                s.get("time", "")
+                for s in gok_sch
+                if s.get("time") and "kumta" in (s.get("destination") or s.get("to") or "").lower()
+            ][:10]
+            morning_str = ", ".join(kumta_buses[:5]) if kumta_buses[:5] else "Check NWKRTC counter"
+            midday_str = ", ".join(kumta_buses[5:10]) if kumta_buses[5:10] else "Frequent afternoon shuttles"
             response = (
                 f"🚌 **NWKRTC Bus Timings from Gokarna Bus Stand to Kumta:**\n\n"
                 f"Upcoming departures from the official stand timetable:\n"
-                f"- **Morning Shuttles:** {', '.join(kumta_buses[:5])}\n"
-                f"- **Midday Shuttles:** {', '.join(kumta_buses[5:10])}\n\n"
+                f"- **Morning Shuttles:** {morning_str}\n"
+                f"- **Midday Shuttles:** {midday_str}\n\n"
                 f"*(Buses run frequently every 15-30 minutes throughout the day until 20:15)*.\n"
                 f"📞 **Gokarna Bus Stand Enquiry:** `08386-256233`."
             )
@@ -180,20 +186,45 @@ class CommuterAssistantLLM:
 
         # 3. Check for Kumta to Siddapura / Ghat schedule
         if "siddapura" in prompt_lower:
-            sid_trips = [t["time"] for t in OFFICIAL_TIMETABLES["Kumta_Siddapura_Ghat_Route"]["trips"] if "siddapura" in t["destination"].lower()][:8]
+            sid_schedules = OFFICIAL_TIMETABLES.get("Kumta_Siddapura", {}).get("schedules", [])
+            sid_trips = [
+                t.get("time", "")
+                for t in sid_schedules
+                if t.get("time") and "siddapura" in (t.get("destination") or t.get("to") or "").lower()
+            ][:8]
+            if sid_trips:
+                morning_sid = ", ".join(sid_trips[:4]) if sid_trips[:4] else "None listed"
+                afternoon_sid = ", ".join(sid_trips[4:]) if sid_trips[4:] else "None listed"
+                trips_section = (
+                    f"Major direct departures from Kumta Bus Stand:\n"
+                    f"- **Morning:** {morning_sid}\n"
+                    f"- **Afternoon / Evening:** {afternoon_sid}"
+                )
+            else:
+                trips_section = "No direct Siddapura departures currently listed in the official timetable."
             response = (
                 f"🏔️ **Kumta to Siddapura Ghat Sector Timetable (44 Daily Buses):**\n\n"
-                f"Major direct departures from Kumta Bus Stand:\n"
-                f"- **Morning:** {', '.join(sid_trips[:4])}\n"
-                f"- **Afternoon / Evening:** {', '.join(sid_trips[4:])}\n\n"
+                f"{trips_section}\n\n"
                 f"⚠️ *Note: Ghat section hairpin bends can add 8-15 mins during monsoon season.*"
             )
             return response
 
         # 4. Check for Bengaluru / Intercity Express
         if any(w in prompt_lower for w in ["bengaluru", "bangalore", "sleeper", "volvo", "night bus"]):
-            blr_buses = OFFICIAL_TIMETABLES["Special_Express_Bengaluru"]["services"]
-            formatted = "\n".join([f"- **{b['time']}**: {b['route']}" for b in blr_buses[:7]])
+            all_blr_buses = OFFICIAL_TIMETABLES.get("Kumta_Bengaluru_Special", {}).get("schedules", [])
+            matched_blr = [
+                b for b in all_blr_buses
+                if any(
+                    kw in (b.get("route") or b.get("to") or b.get("destination") or "").lower()
+                    for kw in ("bengaluru", "bangalore", "volvo", "sleeper")
+                )
+            ]
+            blr_buses = matched_blr or all_blr_buses
+            formatted_lines = [
+                f"- **{b.get('time', '')}**: {b.get('route') or b.get('to') or b.get('destination') or 'Bengaluru Express'}"
+                for b in blr_buses[:12]
+            ]
+            formatted = "\n".join(formatted_lines) if formatted_lines else "- No Bengaluru express services currently listed."
             response = (
                 f"🚍 **Bengaluru Intercity Express & Sleeper Timings:**\n\n"
                 f"{formatted}\n\n"
