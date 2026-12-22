@@ -17,9 +17,16 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
-from src.timetable_parser import OFFICIAL_TIMETABLES, now_ist
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def now_ist() -> datetime:
+    return datetime.now(IST)
+
+
+from src.timetable_parser import OFFICIAL_TIMETABLES
 from src.spatial_road_graph import BUS_STOPS_GEO, SpatialRoadNetworkGraph
 from src.gtfs_engine import GTFSEngine
 import src.incident_tracker as tracker
