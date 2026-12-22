@@ -13,7 +13,7 @@ def test_find_nearest_stop_kumta_and_gokarna():
     assert kumta_res["distance_km"] < 0.2
     assert kumta_res["next_departure"] != "--:--"
 
-    gok_res = find_nearest_stop_and_next_bus(14.5430, 74.3189, current_time_hhmm="08:00")
+    gok_res = find_nearest_stop_and_next_bus(14.5460, 74.3191, current_time_hhmm="08:00")
     assert gok_res["stop_id"] == "STP_GOK_01"
     assert "Gokarna" in gok_res["stop_name"]
     assert gok_res["distance_km"] < 0.2
