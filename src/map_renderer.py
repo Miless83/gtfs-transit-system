@@ -54,6 +54,7 @@ def render_google_map_html(
     markers_json = json.dumps(markers)
     primary_poly_json = json.dumps(primary_route_polyline or [])
     alt_routes_json = json.dumps(alternate_routes or [])
+    access_route_json = json.dumps(kwargs.get("access_route") or [])
     all_stops_json = json.dumps([
         {"id": sid, "name": info["name"], "lat": info["lat"], "lon": info["lon"], "type": info.get("type", "Stop")}
         for sid, info in BUS_STOPS_GEO.items()
@@ -397,16 +398,22 @@ def render_google_map_html(
                 nearestStopLine.bindPopup('<b>Route to ' + best.name + '</b> (' + distLabel + ')');
 
                 if (bestD < 150) {{
+                    var footUrl = 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/' +
+                        uLon + ',' + uLat + ';' + best.lon + ',' + best.lat + '?overview=full&geometries=geojson';
                     var osrmUrl = 'https://router.project-osrm.org/route/v1/driving/' +
                         uLon + ',' + uLat + ';' + best.lon + ',' + best.lat + '?overview=full&geometries=geojson';
-                    fetch(osrmUrl)
+                    fetch(footUrl)
                         .then(function(r) {{ return r.json(); }})
+                        .then(function(data) {{
+                            if (data && data.routes && data.routes.length > 0) return data;
+                            return fetch(osrmUrl).then(function(r2) {{ return r2.json(); }});
+                        }})
                         .then(function(data) {{
                             if (data && data.routes && data.routes.length > 0) {{
                                 var coords = data.routes[0].geometry.coordinates.map(function(c) {{ return [c[1], c[0]]; }});
                                 if (nearestStopLine) map.removeLayer(nearestStopLine);
                                 nearestStopLine = L.polyline(coords, {{
-                                    color: '#1A73E8', weight: 5, opacity: 0.9, dashArray: '8, 6'
+                                    color: '#1A73E8', weight: 5, opacity: 0.92, dashArray: '8, 6'
                                 }}).addTo(map);
                                 var roadKm = (data.routes[0].distance / 1000).toFixed(1);
                                 var mins = Math.max(1, Math.round(data.routes[0].duration / 60));
@@ -469,6 +476,12 @@ def render_google_map_html(
                         {{ enableHighAccuracy: true, timeout: 6000 }}
                     );
                 }}
+            }}
+            var precomputedAccessRoute = {access_route_json};
+            if (precomputedAccessRoute && precomputedAccessRoute.length > 2) {{
+                nearestStopLine = L.polyline(precomputedAccessRoute, {{
+                    color: '#1A73E8', weight: 5, opacity: 0.92, dashArray: '8, 6'
+                }}).addTo(map);
             }}
             locateMe(false);
         </script>

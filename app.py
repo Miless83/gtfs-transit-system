@@ -28,7 +28,7 @@ from src.commuter_assistant import CommuterAssistantLLM
 from src.live_location_widget import render_live_gps_countdown_html, find_nearest_stop_and_next_bus
 import streamlit.components.v1 as components
 from src.map_renderer import render_google_map_html
-from src.road_corridor_geometry import get_road_route_polylines, NH66_ROAD_WAYPOINTS, COASTAL_ALT_ROAD, KONKAN_RAIL_CORRIDOR
+from src.road_corridor_geometry import get_road_route_polylines, get_access_route_to_nearest_stop, NH66_ROAD_WAYPOINTS, COASTAL_ALT_ROAD, KONKAN_RAIL_CORRIDOR
 
 # Page Configuration
 st.set_page_config(
@@ -701,11 +701,17 @@ if not is_teacher:
                     "desc": f"Live coordinates synced to Teacher Radar",
                 })
             road_paths = get_road_route_polylines(p_orig, p_dest)
+            access_pts = []
+            if cur_live_lat is not None and cur_live_lon is not None:
+                n_info = find_nearest_stop_and_next_bus(cur_live_lat, cur_live_lon)
+                ns_geo = BUS_STOPS_GEO.get(n_info["stop_id"], orig_geo)
+                access_pts = get_access_route_to_nearest_stop(cur_live_lat, cur_live_lon, ns_geo["lat"], ns_geo["lon"])
             with st.container(border=True):
                 st_gmap_html = render_google_map_html(
                     markers=st_markers,
                     primary_route_polyline=road_paths["primary_road"],
                     alternate_routes=road_paths["alternate_routes"],
+                    access_route=access_pts,
                     center_lat=orig_geo["lat"], center_lon=orig_geo["lon"],
                     zoom=11, height=320
                 )

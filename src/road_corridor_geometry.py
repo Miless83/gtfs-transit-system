@@ -156,3 +156,23 @@ def get_road_route_polylines(origin_stop_id: str, dest_stop_id: str) -> Dict[str
         "primary_road": primary_coords,
         "alternate_routes": alternate_routes
     }
+
+
+def get_access_route_to_nearest_stop(u_lat: float, u_lon: float, stop_lat: float, stop_lon: float) -> List[List[float]]:
+    """Fetch exact road/walking path from user's live GPS to nearest bus stop."""
+    endpoints = [
+        f"https://routing.openstreetmap.de/routed-foot/route/v1/foot/{u_lon},{u_lat};{stop_lon},{stop_lat}?overview=full&geometries=geojson",
+        f"https://router.project-osrm.org/route/v1/driving/{u_lon},{u_lat};{stop_lon},{stop_lat}?overview=full&geometries=geojson",
+    ]
+    for url in endpoints:
+        try:
+            r = requests.get(url, timeout=4)
+            if r.status_code == 200:
+                routes = r.json().get("routes", [])
+                if routes:
+                    coords = [[pt[1], pt[0]] for pt in routes[0]["geometry"]["coordinates"]]
+                    if len(coords) > 2:
+                        return coords
+        except Exception:
+            pass
+    return [[u_lat, u_lon], [stop_lat, stop_lon]]
