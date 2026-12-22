@@ -28,7 +28,7 @@ def haversine_distance_km(lat1: float, lon1: float, lat2: float, lon2: float) ->
 
 # Authentic Geographic Coordinates for Uttara Kannada Transit Stops
 BUS_STOPS_GEO = {
-    "STP_GOK_01": {"name": "Gokarna Main Bus Stand", "lat": 14.5432, "lon": 74.3188, "zone": "Coastal", "type": "Terminal"},
+    "STP_GOK_01": {"name": "Gokarna Main Bus Stand", "lat": 14.54615, "lon": 74.31917, "zone": "Coastal", "type": "Terminal"},
     "STP_GOK_CHK": {"name": "Gokarna Checkpost / Cross", "lat": 14.5360, "lon": 74.3315, "zone": "Suburban", "type": "Junction"},
     "STP_BEL_01": {"name": "Belekhan Beach Cross", "lat": 14.5140, "lon": 74.3385, "zone": "Coastal", "type": "Local"},
     "STP_TAD_01": {"name": "Tadadi Port & Estuary", "lat": 14.5240, "lon": 74.3640, "zone": "Port", "type": "Interchange"},
@@ -36,17 +36,17 @@ BUS_STOPS_GEO = {
     "STP_MAD_01": {"name": "Madangeri NH-66 Cross", "lat": 14.5050, "lon": 74.3850, "zone": "Highway", "type": "Junction"},
     "STP_GAN_01": {"name": "Gangavali River Bridge", "lat": 14.5620, "lon": 74.3350, "zone": "River Crossing", "type": "Bottleneck"},
     "STP_JUG_01": {"name": "Juga Rural Stop", "lat": 14.5280, "lon": 74.3410, "zone": "Rural", "type": "Local"},
-    "STP_KUM_01": {"name": "Kumta Old Bus Stand", "lat": 14.4285, "lon": 74.4187, "zone": "Urban", "type": "Hub"},
-    "STP_KUM_NEW": {"name": "Kumta Central Depot", "lat": 14.4312, "lon": 74.4215, "zone": "Urban", "type": "Terminal"},
+    "STP_KUM_01": {"name": "Kumta Old Bus Stand", "lat": 14.42981, "lon": 74.41821, "zone": "Urban", "type": "Hub"},
+    "STP_KUM_NEW": {"name": "Kumta Central Depot", "lat": 14.43182, "lon": 74.42491, "zone": "Urban", "type": "Terminal"},
     "STP_HEG_01": {"name": "Hegade Cross", "lat": 14.4520, "lon": 74.4420, "zone": "Suburban", "type": "Junction"},
     "STP_AGH_01": {"name": "Aghanashini Ferry Point", "lat": 14.5180, "lon": 74.3710, "zone": "Estuary", "type": "Ferry Transfer"},
     "STP_VAN_01": {"name": "Vanalli Coastal Village", "lat": 14.4150, "lon": 74.4020, "zone": "Coastal", "type": "Local"},
-    "STP_ANK_01": {"name": "Ankola Central Bus Stand", "lat": 14.6610, "lon": 74.3015, "zone": "Town", "type": "Terminal"},
-    "STP_KAR_01": {"name": "Karwar District Terminal", "lat": 14.8150, "lon": 74.1320, "zone": "City", "type": "Terminal"},
-    "STP_HON_01": {"name": "Honnavar Sharavathi Stand", "lat": 14.2810, "lon": 74.4430, "zone": "Town", "type": "Terminal"},
-    "STP_BHA_01": {"name": "Bhatkal Bus Terminal", "lat": 13.9780, "lon": 74.5510, "zone": "City", "type": "Terminal"},
+    "STP_ANK_01": {"name": "Ankola Central Bus Stand", "lat": 14.66008, "lon": 74.30697, "zone": "Town", "type": "Terminal"},
+    "STP_KAR_01": {"name": "Karwar District Terminal", "lat": 14.80565, "lon": 74.12799, "zone": "City", "type": "Terminal"},
+    "STP_HON_01": {"name": "Honnavar Sharavathi Stand", "lat": 14.27947, "lon": 74.44383, "zone": "Town", "type": "Terminal"},
+    "STP_BHA_01": {"name": "Bhatkal Bus Terminal", "lat": 13.99423, "lon": 74.54987, "zone": "City", "type": "Terminal"},
     "STP_YAN_01": {"name": "Yana Rock Caves Cross", "lat": 14.5820, "lon": 74.5610, "zone": "Forest / Ghat", "type": "Tourist"},
-    "STP_SID_01": {"name": "Siddapura Ghat Stand", "lat": 14.3380, "lon": 74.8870, "zone": "Ghat", "type": "Terminal"},
+    "STP_SID_01": {"name": "Siddapura Ghat Stand", "lat": 14.34676, "lon": 74.89335, "zone": "Ghat", "type": "Terminal"},
     "STP_KAP_01": {"name": "Kagal Estuary Crossing", "lat": 14.4920, "lon": 74.4110, "zone": "Estuary", "type": "Local"}
 }
 

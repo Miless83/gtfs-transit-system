@@ -10,31 +10,34 @@ import requests
 from typing import List, Dict, Any, Tuple
 from src.spatial_road_graph import BUS_STOPS_GEO
 
-_OSRM_ROUTE_CACHE: Dict[Tuple[str, str], List[List[float]]] = {}
+_OSRM_ROUTE_CACHE: Dict[Tuple[str, str], Dict[str, List[List[float]]]] = {}
 
 
-def _fetch_osrm_polyline(orig_geo: Dict[str, Any], dest_geo: Dict[str, Any], cache_key: Tuple[str, str]) -> List[List[float]]:
-    """Fetch exact road-following polyline from OSRM (cached per stop pair)."""
+def _fetch_osrm_polylines(orig_geo: Dict[str, Any], dest_geo: Dict[str, Any], cache_key: Tuple[str, str]) -> Dict[str, List[List[float]]]:
+    """Fetch exact road-following primary & alternate polylines from OSRM."""
     if cache_key in _OSRM_ROUTE_CACHE:
         return _OSRM_ROUTE_CACHE[cache_key]
     try:
         url = (
             f"https://router.project-osrm.org/route/v1/driving/"
             f"{orig_geo['lon']},{orig_geo['lat']};{dest_geo['lon']},{dest_geo['lat']}"
-            f"?overview=full&geometries=geojson"
+            f"?overview=full&geometries=geojson&alternatives=true"
         )
-        r = requests.get(url, timeout=3)
+        r = requests.get(url, timeout=4)
         if r.status_code == 200:
             data = r.json()
             routes = data.get("routes", [])
             if routes:
-                coords = [[pt[1], pt[0]] for pt in routes[0]["geometry"]["coordinates"]]
-                if len(coords) > 2:
-                    _OSRM_ROUTE_CACHE[cache_key] = coords
-                    return coords
+                res = {
+                    "primary": [[pt[1], pt[0]] for pt in routes[0]["geometry"]["coordinates"]],
+                    "alternate": [[pt[1], pt[0]] for pt in routes[1]["geometry"]["coordinates"]] if len(routes) > 1 else [],
+                }
+                if len(res["primary"]) > 2:
+                    _OSRM_ROUTE_CACHE[cache_key] = res
+                    return res
     except Exception:
         pass
-    return []
+    return {"primary": [], "alternate": []}
 
 # High-fidelity road curves along the NH-66 Coastal Highway corridor
 NH66_ROAD_WAYPOINTS = [
@@ -121,10 +124,22 @@ def get_road_route_polylines(origin_stop_id: str, dest_stop_id: str) -> Dict[str
     else:
         nh66_slice.sort(key=lambda p: p[0], reverse=True)
 
-    # 1. Prefer exact OSRM road-hugging geometry
-    primary_coords: List[List[float]] = _fetch_osrm_polyline(orig_geo, dest_geo, (origin_stop_id, dest_stop_id))
+    # 1. Prefer exact OSRM road-hugging geometry (primary + real alternate road)
+    osrm_data = _fetch_osrm_polylines(orig_geo, dest_geo, (origin_stop_id, dest_stop_id))
+    primary_coords: List[List[float]] = osrm_data.get("primary", [])
+    alternate_routes: List[Dict[str, Any]] = []
 
-    # 2. Fallback to corridor waypoints if offline
+    if osrm_data.get("alternate"):
+        alternate_routes.append({
+            "name": "Alternate Highway / Bypass Road",
+            "coords": osrm_data["alternate"],
+            "color": "#10B981",
+            "weight": 4,
+            "dash_array": "6, 8",
+            "desc": "Alternate road route from OSRM"
+        })
+
+    # 2. Fallback to corridor waypoints only if OSRM is unreachable
     if not primary_coords:
         if "GOK" in origin_stop_id:
             primary_coords.extend(GOKARNA_TOWN_CONNECTOR)
@@ -136,46 +151,6 @@ def get_road_route_polylines(origin_stop_id: str, dest_stop_id: str) -> Dict[str
                 primary_coords.append(p)
 
         primary_coords.append([dest_geo["lat"], dest_geo["lon"]])
-
-    # Build Alternate Routes
-    alternate_routes: List[Dict[str, Any]] = []
-
-    # 1. Coastal Bypass Road (via Tadadi / Belekan)
-    if "GOK" in origin_stop_id or "GOK" in dest_stop_id:
-        coastal_coords = list(COASTAL_ALT_ROAD)
-        if "BHA" in dest_stop_id or "KUM" in dest_stop_id:
-            # Continue from Madangeri downwards to destination along NH-66
-            coastal_coords.extend(nh66_slice)
-            coastal_coords.append([dest_geo["lat"], dest_geo["lon"]])
-
-        alternate_routes.append({
-            "name": "🌿 Coastal Bypass Road (via Belekan & Tadadi)",
-            "coords": coastal_coords,
-            "color": "#10B981",  # Emerald Green
-            "weight": 4,
-            "dash_array": "6, 8",
-            "desc": "Scenic coastal road bypassing NH-66 traffic (saves ~4 km, passes Tadadi estuary)"
-        })
-
-    # 2. Konkan Railway Direct Transit Corridor
-    rail_slice = [
-        p for p in KONKAN_RAIL_CORRIDOR
-        if min_lat - 0.03 <= p[0] <= max_lat + 0.03
-    ]
-    if orig_geo["lat"] < dest_geo["lat"]:
-        rail_slice.sort(key=lambda p: p[0])
-    else:
-        rail_slice.sort(key=lambda p: p[0], reverse=True)
-
-    if len(rail_slice) >= 2:
-        alternate_routes.append({
-            "name": "🚆 Konkan Railway Passenger Rail Line",
-            "coords": rail_slice,
-            "color": "#F59E0B",  # Orange
-            "weight": 4,
-            "dash_array": "4, 6",
-            "desc": "Direct railway corridor completely immune to highway punctures & bridge jams"
-        })
 
     return {
         "primary_road": primary_coords,

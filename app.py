@@ -997,14 +997,10 @@ else:
             map_dataset = live_buses + student_markers + incident_markers
             c_lat, c_lon, c_zoom = 14.5050, 74.3850, 10
 
-        nh66_full_polyline = [[pt[1], pt[2]] for pt in NH66_ROAD_WAYPOINTS]
-        teacher_alt_routes = [
-            {"name": "Coastal Bypass Road", "coords": COASTAL_ALT_ROAD, "color": "#10B981", "weight": 4, "dash_array": "6, 8", "desc": "Coastal bypass"},
-            {"name": "Konkan Railway", "coords": KONKAN_RAIL_CORRIDOR, "color": "#F59E0B", "weight": 4, "dash_array": "4, 6", "desc": "Konkan Railway"},
-        ]
+        corridor_paths = get_road_route_polylines("STP_KAR_01", "STP_BHA_01")
         t_gmap_html = render_google_map_html(
-            markers=map_dataset, primary_route_polyline=nh66_full_polyline,
-            alternate_routes=teacher_alt_routes, center_lat=c_lat, center_lon=c_lon,
+            markers=map_dataset, primary_route_polyline=corridor_paths["primary_road"],
+            alternate_routes=corridor_paths["alternate_routes"], center_lat=c_lat, center_lon=c_lon,
             zoom=c_zoom, height=400
         )
         components.html(t_gmap_html, height=410)
