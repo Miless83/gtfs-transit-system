@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IEEE Research Paper - Spatial-Temporal Transit Delay Prediction</title>
+<style>
+  @page {
+    size: letter;
+    margin: 0.66in 0.62in 0.68in 0.62in;
+    @bottom-center {
+      content: counter(page);
+      font-family: "Times New Roman", Times, serif;
+      font-size: 9pt;
+    }
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 10pt;
+    line-height: 1.21;
+    color: #000;
+    margin: 0;
+    padding: 0;
+    text-align: justify;
+    hyphens: auto;
+  }
+  .header-block {
+    text-align: center;
+    margin-bottom: 14pt;
+    column-span: all;
+  }
+  .paper-title {
+    font-size: 20pt;
+    font-weight: normal;
+    line-height: 1.18;
+    margin: 0 0 10pt 0;
+  }
+  .authors {
+    font-size: 10.5pt;
+    line-height: 1.3;
+    margin-bottom: 10pt;
+  }
+  .affiliation {
+    font-size: 9.5pt;
+    font-style: italic;
+    color: #222;
+  }
+  .two-col {
+    column-count: 2;
+    column-gap: 0.22in;
+  }
+  .abstract-box {
+    margin-bottom: 8pt;
+  }
+  .abstract-label {
+    font-weight: bold;
+    font-style: italic;
+  }
+  .keywords-box {
+    margin-bottom: 10pt;
+  }
+  h2 {
+    font-size: 10pt;
+    font-weight: normal;
+    text-transform: uppercase;
+    text-align: center;
+    margin: 10pt 0 5pt 0;
+    letter-spacing: 0.3pt;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 10pt;
+    font-weight: normal;
+    font-style: italic;
+    text-align: left;
+    margin: 7pt 0 3pt 0;
+    break-after: avoid;
+  }
+  p {
+    margin: 0 0 5pt 0;
+    text-indent: 10pt;
+  }
+  p.no-indent {
+    text-indent: 0;
+  }
+  .equation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 6pt 0;
+    font-style: italic;
+    break-inside: avoid;
+  }
+  .eq-body {
+    flex: 1;
+    text-align: center;
+  }
+  .eq-num {
+    font-style: normal;
+    width: 24pt;
+    text-align: right;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6pt 0 8pt 0;
+    font-size: 8.3pt;
+    break-inside: avoid;
+  }
+  .table-caption {
+    font-size: 8.5pt;
+    text-align: center;
+    text-transform: uppercase;
+    margin: 6pt 0 3pt 0;
+    line-height: 1.2;
+    break-after: avoid;
+  }
+  th, td {
+    padding: 2.5pt 4pt;
+    text-align: left;
+    border-bottom: 0.5pt solid #888;
+  }
+  th {
+    border-top: 1pt solid #000;
+    border-bottom: 1pt solid #000;
+    font-weight: bold;
+  }
+  tr:last-child td {
+    border-bottom: 1pt solid #000;
+  }
+  td.num, th.num {
+    text-align: right;
+  }
+  .figure-block {
+    margin: 7pt 0 8pt 0;
+    text-align: center;
+    break-inside: avoid;
+  }
+  .figure-caption {
+    font-size: 8.5pt;
+    text-align: left;
+    margin-top: 3pt;
+    line-height: 1.2;
+  }
+  ul {
+    margin: 3pt 0 5pt 0;
+    padding-left: 14pt;
+  }
+  li {
+    margin-bottom: 2.5pt;
+  }
+  .references {
+    font-size: 8.5pt;
+    line-height: 1.22;
+  }
+  .ref-item {
+    display: flex;
+    margin-bottom: 3.5pt;
+    text-align: left;
+  }
+  .ref-num {
+    width: 18pt;
+    flex-shrink: 0;
+  }
+  .bold-row td {
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<div class="header-block">
+  <div class="paper-title">Spatial-Temporal Transit Delay Forecasting and Campus Commuter Safety Intelligence Using OSMnx Road Graphs and LightGBM</div>
+  <div class="authors">
+    Department of Computer Science and Engineering<br>
+    <span class="affiliation">Uttara Kannada District Regional Transit Research Project, Karnataka, India</span>
+  </div>
+</div>
+
+<div class="two-col">
+
+  <div class="abstract-box">
+    <p class="no-indent"><span class="abstract-label">Abstract—</span>Rural and semi-urban student commuters in coastal Karnataka frequently encounter unannounced bus delays, coastal monsoon bottlenecks, and unexpected vehicle breakdowns along highway and ghat corridors. Conventional transit trackers typically rely on static timetable lookups or straight-line Haversine approximations that ignore physical road geometry, river-estuary detours, and upstream congestion propagation. This paper presents an end-to-end General Transit Feed Specification (GTFS) intelligence and campus safety platform tailored for 20 stops across Uttara Kannada District. The proposed architecture integrates an OpenStreetMap road network graph extracted via OSMnx with a 17-feature spatial-temporal dataset of 15,000 transit records, capturing physical road tortuosity, intersection density, weather severity, and upstream lag-window delay propagation (t-1 and t-2 stops). Across five benchmarked models, the spatial-temporal LightGBM regressor achieves a Mean Absolute Error (MAE) of 0.992 min, Root Mean Squared Error (RMSE) of 1.247 min, and R² of 0.975, while its companion classifier attains 93.7% accuracy and a 0.920 macro F1-score. Ablation experiments confirm a 66.7% MAE reduction compared to Euclidean-only baselines (2.98 min to 0.99 min). Furthermore, the deployed prototype pairs live student GPS countdowns and multi-modal Konkan Railway failover recommendations with a faculty radar dashboard for verifiable delay-based attendance exemptions.</p>
+  </div>
+
+  <div class="keywords-box">
+    <p class="no-indent"><span class="abstract-label">Index Terms—</span>GTFS, LightGBM, OSMnx, spatial-temporal delay prediction, public transit, road tortuosity, campus commuter safety.</p>
+  </div>
+
+  <h2>I. Introduction</h2>
+  <p>Public bus networks serve as the primary daily transport backbone for engineering and degree college students across semi-urban and coastal districts. In regions such as Uttara Kannada in Karnataka, India, bus corridors traverse National Highway 66 (NH-66), narrow coastal bypasses, river estuaries (including Gangavali, Tadadi, and Aghanashini), and steep Western Ghats roads toward Yana and Siddapura. Because state-run buses in these corridors rarely expose continuous, high-frequency vehicle telemetry to end users, students waiting at rural stops lack reliable arrival estimates, and faculty coordinators cannot easily distinguish genuine transit breakdowns from unexcused absences.</p>
+  <p>Existing consumer navigation tools focus primarily on metropolitan road traffic and often omit regional depot departure schedules or multi-modal coastal rail transfers. Conversely, legacy timetable portals display fixed scheduled times without accounting for cascading upstream delays. When a bus is delayed by 15 minutes at an upstream junction due to heavy monsoon rain or a bridge bottleneck, downstream stops experience compounded lateness that static schedules fail to communicate.</p>
+  <p>To bridge this gap, we design and implement a dual-portal transit intelligence system grounded in GTFS standards [1], OpenStreetMap (OSM) street topology [2], and gradient-boosted decision trees [3]. The key contributions of this work are:</p>
+  <ul>
+    <li><b>Topology-Aware Road Snapping:</b> Mapping 20 regional bus terminals and stops onto a cached OSMnx road graph to compute real driving distances, intersection counts, and corridor tortuosity rather than Euclidean chords.</li>
+    <li><b>Cascading Lag-Window Modeling:</b> Engineering 17 spatial-temporal features—including one-stop (t-1), two-stop (t-2), and three-stop rolling delay lags alongside delay acceleration—to capture congestion propagation.</li>
+    <li><b>Empirical Benchmarking &amp; Ablation:</b> Evaluating five regression/classification families over 15,000 samples and quantifying the exact error reduction contributed by road-graph features and temporal lags.</li>
+    <li><b>Dual-Role Operational Prototype:</b> Deploying an interactive Student Portal (live GPS nearest-stop countdown, multi-modal rail alternatives, natural-language assistant) synchronized with a Teacher Radar Dashboard for incident-verified attendance tracking.</li>
+  </ul>
+
+  <h2>II. Related Work</h2>
+  <p>Short-term bus arrival prediction has been studied using Kalman filters, support vector regression, and recurrent neural networks [4]. While deep sequence models excel on dense metropolitan GPS feeds, they require large continuous probe streams and high inference budgets. Tree-based ensemble methods such as XGBoost [5] and LightGBM [3] offer strong accuracy on tabular spatial-temporal features with sub-millisecond CPU inference, making them well suited for lightweight cloud deployment.</p>
+  <p>In parallel, street-network analysis libraries such as OSMnx [2] enable direct extraction of drivable road graphs from OpenStreetMap, allowing transit models to replace straight-line distance approximations with shortest-path highway distances. Prior studies [6] note that incorporating link-level travel history and upstream dwell anomalies improves arrival stability during peak hours. Our system unifies GTFS scheduling, OSMnx road-graph metrics, and LightGBM lag-window forecasting into a single regional platform augmented with student-faculty incident verification.</p>
+
+  <h2>III. System Architecture</h2>
+  <p>The platform follows a modular four-layer pipeline spanning data ingestion, spatial graph routing, machine learning inference, and dual-role web delivery, as illustrated in Fig. 1.</p>
+
+  <div class="figure-block">
+    <svg width="100%" viewBox="0 0 340 165" xmlns="http://www.w3.org/2000/svg" style="border:0.5pt solid #bbb; background:#fafafa;">
+      <defs>
+        <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#222"/>
+        </marker>
+      </defs>
+      <!-- Layer 1 -->
+      <rect x="8" y="10" width="98" height="38" rx="3" fill="#e8eef7" stroke="#2c4a70" stroke-width="1"/>
+      <text x="57" y="25" font-size="7.5" font-weight="bold" text-anchor="middle" font-family="Times New Roman">GTFS Feed &amp; Timetables</text>
+      <text x="57" y="36" font-size="6.5" text-anchor="middle" font-family="Times New Roman">20 Stops, Corridors, IST</text>
+
+      <rect x="121" y="10" width="98" height="38" rx="3" fill="#e8eef7" stroke="#2c4a70" stroke-width="1"/>
+      <text x="170" y="25" font-size="7.5" font-weight="bold" text-anchor="middle" font-family="Times New Roman">OSMnx Road Graph</text>
+      <text x="170" y="36" font-size="6.5" text-anchor="middle" font-family="Times New Roman">GraphML, Tortuosity, Nodes</text>
+
+      <rect x="234" y="10" width="98" height="38" rx="3" fill="#e8eef7" stroke="#2c4a70" stroke-width="1"/>
+      <text x="283" y="25" font-size="7.5" font-weight="bold" text-anchor="middle" font-family="Times New Roman">Live Telemetry &amp; GPS</text>
+      <text x="283" y="36" font-size="6.5" text-anchor="middle" font-family="Times New Roman">Incidents, Weather, Check-ins</text>
+
+      <!-- Arrows to Layer 2 -->
+      <line x1="57" y1="48" x2="120" y2="68" stroke="#222" stroke-width="0.9" marker-end="url(#arr)"/>
+      <line x1="170" y1="48" x2="170" y2="66" stroke="#222" stroke-width="0.9" marker-end="url(#arr)"/>
+      <line x1="283" y1="48" x2="220" y2="68" stroke="#222" stroke-width="0.9" marker-end="url(#arr)"/>
+
+      <!-- Layer 2 -->
+      <rect x="45" y="68" width="250" height="34" rx="3" fill="#eef6ee" stroke="#2f5d34" stroke-width="1"/>
+      <text x="170" y="82" font-size="7.8" font-weight="bold" text-anchor="middle" font-family="Times New Roman">17-Feature Spatial-Temporal Engine &amp; LightGBM</text>
+      <text x="170" y="94" font-size="6.5" text-anchor="middle" font-family="Times New Roman">Lag Windows (t-1, t-2) | Delay Regressor &amp; Classifier | Rail Failover</text>
+
+      <!-- Arrows to Layer 3 -->
+      <line x1="115" y1="102" x2="85" y2="119" stroke="#222" stroke-width="0.9" marker-end="url(#arr)"/>
+      <line x1="225" y1="102" x2="255" y2="119" stroke="#222" stroke-width="0.9" marker-end="url(#arr)"/>
+
+      <!-- Layer 3 -->
+      <rect x="14" y="120" width="142" height="36" rx="3" fill="#fff5e6" stroke="#8a5a00" stroke-width="1"/>
+      <text x="85" y="135" font-size="7.5" font-weight="bold" text-anchor="middle" font-family="Times New Roman">Student Mobile Portal</text>
+      <text x="85" y="146" font-size="6.3" text-anchor="middle" font-family="Times New Roman">Nearest Stop, Leaflet Map, AI Chat</text>
+
+      <rect x="184" y="120" width="142" height="36" rx="3" fill="#fff5e6" stroke="#8a5a00" stroke-width="1"/>
+      <text x="255" y="135" font-size="7.5" font-weight="bold" text-anchor="middle" font-family="Times New Roman">Teacher Campus Radar</text>
+      <text x="255" y="146" font-size="6.3" text-anchor="middle" font-family="Times New Roman">USN Tracking, Fleet Map, Delay Log</text>
+    </svg>
+    <div class="figure-caption">Fig. 1. Layered system architecture integrating GTFS schedules, cached OSMnx road topology, LightGBM delay prediction, and dual-role portals.</div>
+  </div>
+
+  <h3>A. Static GTFS Generation and Regional Corridors</h3>
+  <p>The GTFS engine constructs standardized schedule tables (<i>agency.txt</i>, <i>stops.txt</i>, <i>routes.txt</i>, <i>trips.txt</i>, <i>stop_times.txt</i>, <i>calendar.txt</i>, and <i>shapes.txt</i>) bundled into a portable archive. Twenty geo-referenced stops cover coastal, highway, river-crossing, estuary, and ghat zones across Uttara Kannada, including Gokarna, Kumta, Ankola, Karwar, Honnavar, Bhatkal, Yana, and Siddapura. All departure lookups enforce Asia/Kolkata (IST) time-zone alignment and resolve next-day rollovers cleanly.</p>
+
+  <h3>B. OSMnx Road Network Graph</h3>
+  <p>Instead of assuming straight-line travel, each bus stop is snapped to its nearest node in a pre-cached OpenStreetMap graph (<i>uttara_kannada_osm.graphml</i>) using OSMnx. Shortest-path routing over the undirected road network yields physical driving distance <i>d</i><sub>road</sub>, intersection counts along the path, and road-class encodings (trunk, primary, secondary, tertiary, residential). Where coastal estuaries or river bridges force detours, road tortuosity captures the true geometric penalty.</p>
+
+  <h2>IV. Methodology and Feature Engineering</h2>
+  <p>To model non-linear interactions between road geometry, weather, and upstream congestion, we synthesize a 15,000-record spatial-temporal dataset across six major Uttara Kannada corridors with an 80/20 stratified train-test split.</p>
+
+  <h3>A. Spatial-Temporal Feature Formulation</h3>
+  <p>Each sample comprises 17 engineered features grouped into four categories:</p>
+  <ul>
+    <li><b>Spatial Topology:</b> Physical road segment distance (<i>d</i><sub>road</sub>), Haversine geodesic distance (<i>d</i><sub>euclid</sub>), intersection count, encoded road class, and the dimensionless tortuosity ratio:</li>
+  </ul>
+  <div class="equation">
+    <span class="eq-body">&tau; = d<sub>road</sub> / max(d<sub>euclid</sub>, &epsilon;)</span>
+    <span class="eq-num">(1)</span>
+  </div>
+  <ul>
+    <li><b>Temporal Context:</b> Hour of day, day of week, binary peak-hour indicator (08:00–10:00 and 17:00–20:00 IST), weekend flag, and scheduled segment travel time.</li>
+    <li><b>Environmental &amp; Demand Factors:</b> Encoded weather condition (Clear, Moderate Rain, Heavy Monsoon, Coastal Fog), traffic congestion factor, and passenger crowd index.</li>
+    <li><b>Cascading Lag Windows:</b> Upstream stop delay at <i>t-1</i> (<i>L</i><sub>t-1</sub>), two stops upstream at <i>t-2</i> (<i>L</i><sub>t-2</sub>), 3-stop rolling mean delay, and delay acceleration:</li>
+  </ul>
+  <div class="equation">
+    <span class="eq-body">&Delta;L<sub>t</sub> = L<sub>t-1</sub> &minus; L<sub>t-2</sub></span>
+    <span class="eq-num">(2)</span>
+  </div>
+
+  <h3>B. Dual-Head Delay Prediction and Incident Fusion</h3>
+  <p>Two serialized LightGBM models are trained on the 17-feature vector: a gradient-boosted regressor predicting continuous delay minutes <i>y&#770;</i><sub>reg</sub> &ge; 0, and a multi-class classifier categorizing transit status into <i>On-Time</i>, <i>Moderate Delay</i>, or <i>Severe Delay</i>. During live trip planning, the ML-predicted delay is combined with any active corridor incident delay reported by students or drivers (e.g., tyre failure or NH-66 roadblock) to produce real-time stop arrival countdowns and destination ETAs. When predicted delay exceeds threshold margins on coastal rail corridors, the planner evaluates Konkan Railway express alternatives and reports net time savings.</p>
+
+  <h2>V. Experimental Results and Ablation Study</h2>
+  <p>All five model families were benchmarked on the held-out 3,000-sample test partition using Mean Absolute Error (MAE), Root Mean Squared Error (RMSE), Coefficient of Determination (R²), Classification Accuracy, and Macro F1-Score.</p>
+
+  <div class="table-caption">Table I<br>Performance Comparison Across Five Machine Learning Models</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th class="num">MAE (m)</th>
+        <th class="num">RMSE (m)</th>
+        <th class="num">R²</th>
+        <th class="num">Acc.</th>
+        <th class="num">Macro F1</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Linear / Logistic Reg.</td>
+        <td class="num">1.562</td>
+        <td class="num">2.172</td>
+        <td class="num">0.925</td>
+        <td class="num">0.924</td>
+        <td class="num">0.903</td>
+      </tr>
+      <tr>
+        <td>Random Forest</td>
+        <td class="num">1.061</td>
+        <td class="num">1.334</td>
+        <td class="num">0.972</td>
+        <td class="num">0.929</td>
+        <td class="num">0.909</td>
+      </tr>
+      <tr>
+        <td>Gradient Boosting</td>
+        <td class="num">0.994</td>
+        <td class="num">1.244</td>
+        <td class="num">0.975</td>
+        <td class="num">0.914</td>
+        <td class="num">0.897</td>
+      </tr>
+      <tr>
+        <td>XGBoost</td>
+        <td class="num">1.005</td>
+        <td class="num">1.263</td>
+        <td class="num">0.975</td>
+        <td class="num">0.936</td>
+        <td class="num">0.919</td>
+      </tr>
+      <tr class="bold-row">
+        <td>LightGBM (Proposed)</td>
+        <td class="num">0.992</td>
+        <td class="num">1.247</td>
+        <td class="num">0.975</td>
+        <td class="num">0.937</td>
+        <td class="num">0.920</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>As shown in Table I, linear models suffer from a higher MAE of 1.562 min because straight-line combinations cannot capture non-linear monsoon and congestion interactions. Ensemble tree models substantially outperform the linear baseline, with the spatial-temporal LightGBM pipeline achieving the lowest MAE (0.992 min, under 60 seconds average error) alongside the highest classification accuracy (93.7%) and macro F1-score (0.920).</p>
+
+  <div class="table-caption">Table II<br>Ablation Study Isolating Spatial Graph and Lag-Window Contributions</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Feature Configuration</th>
+        <th class="num">MAE (min)</th>
+        <th class="num">Error Reduction</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Euclidean Distance Only (Baseline)</td>
+        <td class="num">2.98</td>
+        <td class="num">0.0% (Baseline)</td>
+      </tr>
+      <tr>
+        <td>+ OSM Road Network Graph Distance</td>
+        <td class="num">2.56</td>
+        <td class="num">14.3% Lower Error</td>
+      </tr>
+      <tr class="bold-row">
+        <td>+ Road Graph + Temporal Lag Windows</td>
+        <td class="num">0.99</td>
+        <td class="num">66.7% Lower Error</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>Table II isolates the contribution of each architectural component. Replacing straight-line chords with physical OSMnx road-graph distances lowers MAE from 2.98 min to 2.56 min (14.3% reduction), reflecting coastal estuary detours. Incorporating upstream temporal lag windows (<i>t-1</i>, <i>t-2</i>) further reduces MAE to 0.99 min, yielding a cumulative 66.7% error reduction.</p>
+
+  <div class="figure-block">
+    <svg width="100%" viewBox="0 0 340 120" xmlns="http://www.w3.org/2000/svg" style="border:0.5pt solid #bbb; background:#fafafa;">
+      <text x="170" y="14" font-size="8" font-weight="bold" text-anchor="middle" font-family="Times New Roman">Top LightGBM Feature Importances (%)</text>
+      <!-- Bars -->
+      <text x="120" y="30" font-size="6.8" text-anchor="end" font-family="Times New Roman">Traffic Congestion Factor</text>
+      <rect x="125" y="23" width="162" height="9" fill="#2c4a70"/>
+      <text x="291" y="30" font-size="6.8" font-family="Times New Roman">20.24%</text>
+
+      <text x="120" y="44" font-size="6.8" text-anchor="end" font-family="Times New Roman">Lag Delay (t-1 Stop)</text>
+      <rect x="125" y="37" width="142" height="9" fill="#3a6ea5"/>
+      <text x="271" y="44" font-size="6.8" font-family="Times New Roman">17.75%</text>
+
+      <text x="120" y="58" font-size="6.8" text-anchor="end" font-family="Times New Roman">OSM Road Distance (km)</text>
+      <rect x="125" y="51" width="119" height="9" fill="#4f86c6"/>
+      <text x="248" y="58" font-size="6.8" font-family="Times New Roman">14.92%</text>
+
+      <text x="120" y="72" font-size="6.8" text-anchor="end" font-family="Times New Roman">Weather Severity</text>
+      <rect x="125" y="65" width="94" height="9" fill="#6b9fd4"/>
+      <text x="223" y="72" font-size="6.8" font-family="Times New Roman">11.69%</text>
+
+      <text x="120" y="86" font-size="6.8" text-anchor="end" font-family="Times New Roman">Delay Acceleration</text>
+      <rect x="125" y="79" width="64" height="9" fill="#88b6e2"/>
+      <text x="193" y="86" font-size="6.8" font-family="Times New Roman">7.94%</text>
+
+      <text x="120" y="100" font-size="6.8" text-anchor="end" font-family="Times New Roman">3-Stop Rolling Lag Avg</text>
+      <rect x="125" y="93" width="58" height="9" fill="#a4c9ec"/>
+      <text x="187" y="100" font-size="6.8" font-family="Times New Roman">7.20%</text>
+
+      <text x="120" y="114" font-size="6.8" text-anchor="end" font-family="Times New Roman">Lag Delay (t-2 Stop)</text>
+      <rect x="125" y="107" width="46" height="9" fill="#bdd8f2"/>
+      <text x="175" y="114" font-size="6.8" font-family="Times New Roman">5.77%</text>
+    </svg>
+    <div class="figure-caption">Fig. 2. Relative split importance of the top seven spatial-temporal features in the trained LightGBM delay regressor.</div>
+  </div>
+
+  <p>Feature importance inspection (Fig. 2) confirms that traffic congestion (20.24%), upstream lag at <i>t-1</i> (17.75%), OSM road-segment distance (14.92%), and coastal weather severity (11.69%) account for nearly two-thirds of predictive gain, whereas raw Euclidean distance contributes only 0.40%.</p>
+
+  <h2>VI. Prototype Deployment and Discussion</h2>
+  <p>The trained models and GTFS engine are deployed as a live Streamlit web application backed by Leaflet interactive mapping, zero-billing map tiles, and 31 automated unit tests verified via <i>pytest</i>. On the Student Portal, browser geolocation snaps the commuter to the nearest Uttara Kannada bus stand, renders the road-aligned route, counts down the next bus in IST, and answers natural-language route and delay queries through a grounded transit assistant. On the Teacher Campus Radar, faculty filter students by University Seat Number (USN), monitor live bus delays, and inspect geotagged breakdown incidents for automated attendance exemptions.</p>
+  <p>A key practical limitation is that municipal NWKRTC buses in Uttara Kannada do not yet publish an open GTFS-Realtime Protocol Buffer feed; consequently, live vehicle state combines official static departure tables, OSMnx road geometry, and real-time student/faculty incident check-ins. Future work will ingest municipal GPS feeds directly once regional telematics APIs become publicly accessible.</p>
+
+  <h2>VII. Conclusion</h2>
+  <p>This paper presented a spatial-temporal transit delay prediction and campus commuter safety platform designed for Uttara Kannada District. By coupling OSMnx physical road-network attributes with upstream lag-window features in a dual-head LightGBM architecture, the system achieves an MAE of 0.992 min, R² of 0.975, and 93.7% severity classification accuracy—reducing prediction error by 66.7% over straight-line baselines. Paired with a live Student and Teacher Radar interface, the platform transforms raw schedule data into actionable commute guidance and verifiable academic safety records.</p>
+
+  <h2>References</h2>
+  <div class="references">
+    <div class="ref-item"><span class="ref-num">[1]</span><span>Google Transit, "General Transit Feed Specification (GTFS) Static and Realtime Reference," MobilityData, 2024.</span></div>
+    <div class="ref-item"><span class="ref-num">[2]</span><span>G. Boeing, "OSMnx: New methods for acquiring, constructing, analyzing, and visualizing complex street networks," <i>Comput., Environ. Urban Syst.</i>, vol. 65, pp. 126–139, 2017.</span></div>
+    <div class="ref-item"><span class="ref-num">[3]</span><span>G. Ke et al., "LightGBM: A highly efficient gradient boosting decision tree," in <i>Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)</i>, 2017, pp. 3146–3154.</span></div>
+    <div class="ref-item"><span class="ref-num">[4]</span><span>J. Pang, J. Huang, Y. Du, H. Yu, Q. Huang, and B. Yin, "Learning to predict bus arrival time from heterogeneous measurements via recurrent neural network," <i>IEEE Trans. Intell. Transp. Syst.</i>, vol. 20, no. 9, pp. 3283–3293, 2019.</span></div>
+    <div class="ref-item"><span class="ref-num">[5]</span><span>T. Chen and C. Guestrin, "XGBoost: A scalable tree boosting system," in <i>Proc. 22nd ACM SIGKDD Int. Conf. Knowl. Discov. Data Min.</i>, 2016, pp. 785–794.</span></div>
+    <div class="ref-item"><span class="ref-num">[6]</span><span>C. N. Vanajakshi, L. Subramanian, and R. Sivanandan, "Travel time prediction under heterogeneous traffic conditions using global positioning system data from buses," <i>IET Intell. Transp. Syst.</i>, vol. 3, no. 1, pp. 1–9, 2009.</span></div>
+    <div class="ref-item"><span class="ref-num">[7]</span><span>L. Breiman, "Random forests," <i>Mach. Learn.</i>, vol. 45, no. 1, pp. 5–32, 2001.</span></div>
+  </div>
+
+</div>
+</body>
+</html>
