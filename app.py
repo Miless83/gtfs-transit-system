@@ -772,7 +772,8 @@ if not is_teacher:
                 "stop": BUS_STOPS_GEO[plan_orig]["name"],
             }
             reply = assistant.answer_query(query_text, context=ctx)
-            st.markdown(f'<div class="m-card" style="margin-top:8px;">{reply}</div>', unsafe_allow_html=True)
+            with st.container(border=True):
+                st.markdown(reply)
 
 
 # ==============================================================================

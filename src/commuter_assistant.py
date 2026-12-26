@@ -136,7 +136,9 @@ class CommuterAssistantLLM:
 
     def _answer_live_route_query(self, orig_id: str, dest_id: str, prompt_lower: str) -> str:
         """Use TransitTripPlanner + LightGBM + OSMnx + active incidents to answer live route & delay queries."""
-        now_hhmm = now_ist().strftime("%H:%M")
+        ist_now = now_ist()
+        now_hhmm = ist_now.strftime("%H:%M")
+        now_12h = ist_now.strftime("%I:%M %p IST")
         active_inc = tracker.get_active_incident_delay(orig_id, dest_id)
         plan = self.planner.plan_trip(
             orig_id,
@@ -144,6 +146,14 @@ class CommuterAssistantLLM:
             current_time_hhmm=now_hhmm,
             reported_incident_delay=active_inc,
         )
+        sched_raw = plan["scheduled_departure"]
+        try:
+            sched_12h = datetime.strptime(sched_raw.split()[0], "%H:%M").strftime("%I:%M %p")
+            if "(Tomorrow)" in sched_raw:
+                sched_12h += " (Tomorrow)"
+        except Exception:
+            sched_12h = sched_raw
+
         delay_mins = plan["predicted_delay_mins"]
         delay_status = (
             f"Severe Delay (+{delay_mins} mins)" if delay_mins > 20
@@ -166,8 +176,9 @@ class CommuterAssistantLLM:
 
         return (
             f"🚌 **{plan['origin']} → {plan['destination']}** (`{plan['road_distance_km']} km` via OSMnx)\n\n"
-            f"- **Next Bus:** `{plan['bus_number']}` (Scheduled: **{plan['scheduled_departure']}**)\n"
-            f"- **Arriving at Stop:** in **~{plan['bus_arriving_in_mins']} mins** (`{plan['estimated_arrival_at_stop']}`)\n"
+            f"- **Current Time:** `{now_12h}`\n"
+            f"- **Next Bus:** `{plan['bus_number']}` (Scheduled: **{sched_12h}**)\n"
+            f"- **Expected Arrival (with delay):** **~{plan['bus_arriving_in_mins']} mins** (`{plan['estimated_arrival_at_stop']}`)\n"
             f"- **Predicted Delay ({plan.get('ml_model_used', 'LightGBM')}):** **{delay_status}**{inc_note}\n"
             f"- **Destination ETA:** **{plan['estimated_destination_eta']}** (~{plan['total_travel_time_mins']} min travel)\n"
             f"- **Upcoming Buses:** {alt_buses_str}"
